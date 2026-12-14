@@ -13,8 +13,9 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="app">
-      <aside id="sidebar">
+    <div id="app" data-pinned="pinned" data-drawer="open">
+      <!-- 顶栏：品牌 + 中央工具按钮 -->
+      <header id="titlebar">
         <div class="brand">
           <div class="brand-mark">
             <img src="assets/logo.png" alt="FreeMD" draggable="false" />
@@ -25,126 +26,189 @@
           </div>
         </div>
 
-        <div class="side-tabs" role="tablist">
-          <button class="side-tab is-active" data-panel="outline" role="tab">大纲</button>
-          <button class="side-tab" data-panel="files" role="tab">文件</button>
-          <button class="side-tab" data-panel="recent" role="tab">最近</button>
-        </div>
+        <nav class="top-tools">
+          <button id="openBtnTop" class="tool-btn-top" type="button" title="打开文件（Ctrl+O）">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 6.8c0-1 .8-1.8 1.8-1.8h4l2 2.4h7.4c1 0 1.8.8 1.8 1.8v8.6c0 1-.8 1.8-1.8 1.8H5.3c-1 0-1.8-.8-1.8-1.8V6.8Z" />
+            </svg>
+            <span>打开文件</span>
+          </button>
+          <button id="recentBtn" class="tool-btn-top" type="button" title="最近打开">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M12 7.5V12l3 2" stroke-linecap="round" />
+            </svg>
+            <span>最近</span>
+          </button>
+          <button id="exportBtnTop" class="tool-btn-top" type="button" title="导出 PDF（Ctrl+P）">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 3h7l4 4v13H7V3Z" stroke-linejoin="round" />
+              <path d="M12 13.5c-1.7 0-2.7.9-2.7 2.1 0 1.1.9 1.8 2.7 1.8 1.7 0 2.7-.7 2.7-1.8 0-1.2-1-2.1-2.7-2.1Zm0 0V9.5" stroke-linecap="round" />
+            </svg>
+            <span>导出 PDF</span>
+          </button>
+        </nav>
+      </header>
 
-        <div class="side-panels">
-          <section class="side-panel is-active" id="panel-outline">
+      <div id="body">
+        <!-- 大纲 / 文件抽屉 -->
+        <aside id="drawer">
+          <div class="drawer-head">
+            <div class="drawer-tabs">
+              <button class="drawer-tab is-active" data-drawer-pane="outline" type="button">大纲</button>
+              <button class="drawer-tab" data-drawer-pane="files" type="button">文件</button>
+            </div>
+            <button id="drawerCloseBtn" class="pin-btn" type="button" title="收起大纲">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button id="pinBtn" class="pin-btn on" type="button" title="固定 / 取消固定大纲">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 4h6l-.8 6.7 2.3 2.3 1.5 4H6l1.5-4 2.3-2.3L9 4Z" stroke-linejoin="round" />
+              </svg>
+              <span>固定</span>
+            </button>
+          </div>
+
+          <section class="drawer-pane is-active" id="drawer-outline">
             <div class="panel-search">
               <input id="outlineSearch" type="search" placeholder="筛选章节…" autocomplete="off" />
+            </div>
+            <div class="outline-tools">
+              <button id="expandAllBtn" class="mini-tool" type="button">展开全部</button>
+              <button id="collapseAllBtn" class="mini-tool" type="button">收起全部</button>
             </div>
             <div id="outlineList" class="outline"></div>
             <div id="outlineEmpty" class="empty-hint">未识别到章节结构</div>
           </section>
 
-          <section class="side-panel" id="panel-files">
-            <button id="openFolderBtn" class="ghost-btn wide">打开文件夹</button>
+          <section class="drawer-pane" id="drawer-files">
+            <button id="openFolderBtn" class="ghost-btn wide" type="button">打开文件夹</button>
             <div id="fileTree" class="file-tree"></div>
             <div id="fileTreeEmpty" class="empty-hint">打开一个文件夹，浏览其中的 Markdown 文档</div>
           </section>
+        </aside>
 
-          <section class="side-panel" id="panel-recent">
-            <div id="recentList" class="recent-list"></div>
-            <button id="clearRecentBtn" class="ghost-btn wide">清空记录</button>
-          </section>
-        </div>
+        <!-- 抽屉收起时的悬浮入口 -->
+        <button id="outlineToggle" class="outline-pill" type="button" title="查看大纲">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+            <path d="M7 6h.01M7 12h.01M7 18h.01" stroke-linecap="round" />
+          </svg>
+          <span>查看大纲</span>
+        </button>
 
-        <div class="side-foot">
-          <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25L5.2 18.8" />
-            </svg>
-            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
-              <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z" />
-            </svg>
-          </button>
-          <button id="openBtn" class="icon-btn" title="打开文件（Ctrl+O）" aria-label="打开文件">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3.5 6.8c0-1 .8-1.8 1.8-1.8h4l2 2.4h7.4c1 0 1.8.8 1.8 1.8v8.6c0 1-.8 1.8-1.8 1.8H5.3c-1 0-1.8-.8-1.8-1.8V6.8Z" />
-            </svg>
-          </button>
-          <span class="version" id="versionLabel"></span>
-        </div>
-      </aside>
-
-      <main id="main">
-        <header id="toolbar">
-          <div class="doc-head">
-            <h1 id="docTitle">未命名</h1>
-            <div class="doc-sub">
-              <span id="docPath" title="">未打开文件</span>
-              <span class="sep">·</span>
-              <span id="dirtyFlag" class="save-state">新建文档</span>
-            </div>
-          </div>
-
-          <div class="toolbar-right">
-            <div class="segmented" id="viewSwitch">
-              <button data-view="editor" title="仅编辑（Ctrl+1）">编辑</button>
-              <button data-view="split" title="分栏（Ctrl+2）">分栏</button>
-              <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）">阅读</button>
-            </div>
-            <button id="exportBtn" class="ghost-btn">导出 PDF</button>
-            <button id="saveBtn" class="primary-btn">保存</button>
-          </div>
-        </header>
-
-        <div id="workspace" data-view="preview">
-          <section id="editorPane" class="pane pane-editor">
-            <div class="format-bar">
-              <button data-format="h1" title="一级标题">H1</button>
-              <button data-format="h2" title="二级标题">H2</button>
-              <span class="format-sep"></span>
-              <button data-format="bold" title="加粗"><b>B</b></button>
-              <button data-format="italic" title="斜体"><i class="italic-mark">I</i></button>
-              <button data-format="code" title="行内代码">代码</button>
-              <span class="format-sep"></span>
-              <button data-format="quote" title="引用">引用</button>
-              <button data-format="list" title="无序列表">列表</button>
-              <button data-format="link" title="链接">链接</button>
-              <button data-format="image" title="插入图片">图片</button>
-              <button data-format="math" title="插入公式">公式</button>
-            </div>
-            <div id="editor"></div>
-          </section>
-
-          <div id="divider" role="separator" aria-orientation="vertical"></div>
-
-          <section id="previewPane" class="pane pane-preview">
-            <div class="preview-top">
-              <span class="preview-label">阅读视图</span>
-              <div class="find-box" id="findBox" hidden>
-                <input id="findInput" type="search" placeholder="在文档中查找…" autocomplete="off" />
-                <span id="findCount">0/0</span>
-                <button id="findPrev" title="上一个">↑</button>
-                <button id="findNext" title="下一个">↓</button>
-                <button id="findClose" title="关闭">×</button>
+        <main id="main">
+          <header id="toolbar">
+            <div class="doc-head">
+              <h1 id="docTitle">未命名</h1>
+              <div class="doc-sub">
+                <span id="docPath" title="">未打开文件</span>
+                <span class="sep">·</span>
+                <span id="dirtyFlag" class="save-state">新建文档</span>
               </div>
             </div>
-            <div id="previewScroll" class="preview-scroll">
-              <article id="preview" class="markdown-body"></article>
-            </div>
-          </section>
-        </div>
 
-        <footer id="statusbar">
-          <div class="status-left">
-            <span id="statSections"><em>0</em> 章节</span>
-            <span id="statImages"><em>0</em> 图片</span>
-            <span id="statMath"><em>0</em> 公式</span>
-            <span id="statDiagrams" hidden><em>0</em> 图表</span>
-            <span id="statWords"><em>0</em> 字</span>
+            <div class="toolbar-right">
+              <div class="segmented" id="viewSwitch">
+                <button data-view="editor" title="仅编辑（Ctrl+1）">编辑</button>
+                <button data-view="split" title="分栏（Ctrl+2）">分栏</button>
+                <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）">阅读</button>
+              </div>
+              <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+                  <circle cx="12" cy="12" r="4.2" />
+                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25L5.2 18.8" />
+                </svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+                  <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z" />
+                </svg>
+              </button>
+              <button id="saveBtn" class="primary-btn" type="button">保存</button>
+            </div>
+          </header>
+
+          <div id="workspace" data-view="preview">
+            <section id="editorPane" class="pane pane-editor">
+              <div class="format-bar">
+                <button data-format="h1" title="一级标题">H1</button>
+                <button data-format="h2" title="二级标题">H2</button>
+                <span class="format-sep"></span>
+                <button data-format="bold" title="加粗"><b>B</b></button>
+                <button data-format="italic" title="斜体"><i class="italic-mark">I</i></button>
+                <button data-format="code" title="行内代码">代码</button>
+                <span class="format-sep"></span>
+                <button data-format="quote" title="引用">引用</button>
+                <button data-format="list" title="无序列表">列表</button>
+                <button data-format="link" title="链接">链接</button>
+                <button data-format="image" title="插入图片">图片</button>
+                <button data-format="math" title="插入公式">公式</button>
+              </div>
+              <div id="editor"></div>
+            </section>
+
+            <div id="divider" role="separator" aria-orientation="vertical"></div>
+
+            <section id="previewPane" class="pane pane-preview">
+              <div class="preview-top">
+                <span class="preview-label">阅读视图</span>
+                <div class="find-box" id="findBox" hidden>
+                  <input id="findInput" type="search" placeholder="在文档中查找…" autocomplete="off" />
+                  <span id="findCount">0/0</span>
+                  <button id="findPrev" title="上一个">↑</button>
+                  <button id="findNext" title="下一个">↓</button>
+                  <button id="findClose" title="关闭">×</button>
+                </div>
+              </div>
+              <div id="previewScroll" class="preview-scroll">
+                <article id="preview" class="markdown-body"></article>
+              </div>
+            </section>
           </div>
-          <div class="status-right">
-            <span id="statCursor">行 1 · 列 1</span>
-            <span id="statMode">GFM</span>
-          </div>
-        </footer>
-      </main>
+
+          <footer id="statusbar">
+            <div class="status-left">
+              <span id="statSections"><em>0</em> 章节</span>
+              <span id="statImages"><em>0</em> 图片</span>
+              <span id="statMath"><em>0</em> 公式</span>
+              <span id="statDiagrams" hidden><em>0</em> 图表</span>
+              <span id="statWords"><em>0</em> 字</span>
+            </div>
+            <div class="status-right">
+              <span id="versionLabel" class="version"></span>
+              <span id="statCursor">行 1 · 列 1</span>
+              <span id="statMode">GFM</span>
+            </div>
+          </footer>
+        </main>
+      </div>
+
+      <!-- 最近打开 / 历史记录下拉 -->
+      <div id="historyDrop" class="history-drop">
+        <div class="history-head">
+          <h3>历史记录</h3>
+          <button id="clearRecentBtn" class="clear-all" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>清空所有</span>
+          </button>
+        </div>
+        <div class="history-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+          </svg>
+          <input id="recentSearch" type="search" placeholder="搜索最近打开…" autocomplete="off" />
+        </div>
+        <div class="htabs">
+          <span class="htab is-active" data-filter="all">全部</span>
+          <span class="htab" data-filter="today">今天</span>
+          <span class="htab" data-filter="earlier">更早</span>
+        </div>
+        <div id="recentList" class="recent-list"></div>
+      </div>
     </div>
 
     <div id="lightbox" class="lightbox" hidden>

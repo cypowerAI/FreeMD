@@ -27,7 +27,8 @@ const DEFAULT_SETTINGS = {
   lastFile: null,
   previewFontSize: 16,
   splitRatio: 0.52,
-  sidebarWidth: 262,
+  drawerOpen: true,
+  pinned: 'pinned',
   bounds: null
 };
 

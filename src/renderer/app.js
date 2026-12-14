@@ -16,7 +16,10 @@
 
   const els = {
     app: $('app'),
-    sidebar: $('sidebar'),
+    drawer: $('drawer'),
+    outlineToggle: $('outlineToggle'),
+    pinBtn: $('pinBtn'),
+    drawerCloseBtn: $('drawerCloseBtn'),
     workspace: $('workspace'),
     editorPane: $('editorPane'),
     previewPane: $('previewPane'),
@@ -30,9 +33,17 @@
     outlineList: $('outlineList'),
     outlineEmpty: $('outlineEmpty'),
     outlineSearch: $('outlineSearch'),
+    expandAllBtn: $('expandAllBtn'),
+    collapseAllBtn: $('collapseAllBtn'),
     fileTree: $('fileTree'),
     fileTreeEmpty: $('fileTreeEmpty'),
+    recentBtn: $('recentBtn'),
+    historyDrop: $('historyDrop'),
     recentList: $('recentList'),
+    recentSearch: $('recentSearch'),
+    clearRecentBtn: $('clearRecentBtn'),
+    openBtnTop: $('openBtnTop'),
+    exportBtnTop: $('exportBtnTop'),
     versionLabel: $('versionLabel'),
     statSections: $('statSections'),
     statImages: $('statImages'),
@@ -70,12 +81,17 @@
     dirty: false,
     settings: {},
     outline: [],
+    outlineRoots: [],
     headingEls: [],
     activeIndex: -1,
     stats: { math: 0, mermaid: 0 },
     folderRoot: null,
     folderTree: null,
     recent: [],
+    recentFilter: 'all',
+    collapsed: new Set(),
+    drawerOpen: true,
+    pinned: 'pinned',
     find: { open: false, query: '', hits: [], index: 0 },
     syncUntil: 0,
     renderTimer: null,
@@ -277,41 +293,129 @@
   }
 
   function buildOutline(headings) {
-    if (!headings.length) return [];
+    if (!headings.length) {
+      state.outlineRoots = [];
+      return [];
+    }
     const baseLevel = Math.min(...headings.map((h) => h.level));
-    return headings.map((heading) => ({
+    const flat = headings.map((heading) => ({
       ...heading,
+      level: heading.level,
       displayLevel: Math.max(1, heading.level - baseLevel + 1),
-      children: 0
+      children: [],
+      parent: null
     }));
+    const stack = [];
+    const roots = [];
+    for (const item of flat) {
+      while (stack.length && stack[stack.length - 1].level >= item.level) stack.pop();
+      if (stack.length) {
+        item.parent = stack[stack.length - 1];
+        stack[stack.length - 1].children.push(item);
+      } else {
+        roots.push(item);
+      }
+      stack.push(item);
+    }
+    state.outlineRoots = roots;
+    return flat;
+  }
+
+  function collectAncestors(item, acc) {
+    let parent = item.parent;
+    while (parent) {
+      acc.add(parent.id);
+      parent = parent.parent;
+    }
+  }
+
+  function branchIds() {
+    return state.outline.filter((item) => item.children.length).map((item) => item.id);
+  }
+
+  function outlineRowButton(entry, depth, forceOpen) {
+    const button = document.createElement('button');
+    button.className = `outline-item level-${entry.displayLevel}`;
+    button.style.setProperty('--indent', `${depth * 14}px`);
+    button.dataset.id = entry.id;
+    button.title = entry.text;
+
+    const hasChildren = entry.children.length > 0;
+    const collapsed = hasChildren && !forceOpen && state.collapsed.has(entry.id);
+    const caret = document.createElement('span');
+    caret.className = `caret${hasChildren ? '' : ' leaf'}${collapsed ? ' closed' : ''}`;
+    caret.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+
+    const text = document.createElement('span');
+    text.className = 'outline-text';
+    text.textContent = entry.text || '（无标题）';
+
+    button.appendChild(caret);
+    button.appendChild(text);
+    if (entry.auto) {
+      const badge = document.createElement('span');
+      badge.className = 'outline-badge';
+      badge.textContent = '识别';
+      button.appendChild(badge);
+    }
+
+    caret.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (!hasChildren) return;
+      if (state.collapsed.has(entry.id)) state.collapsed.delete(entry.id);
+      else state.collapsed.add(entry.id);
+      renderOutline();
+    });
+    button.addEventListener('click', () => jumpToSection(entry.id));
+    return button;
+  }
+
+  function renderOutlineNodes(items, container, depth, filter, visible, forceOpen) {
+    for (const entry of items) {
+      if (filter && !visible.has(entry.id)) continue;
+      const row = outlineRowButton(entry, depth, forceOpen);
+      container.appendChild(row);
+      const hasChildren = entry.children.length > 0;
+      const collapsed = hasChildren && !forceOpen && state.collapsed.has(entry.id);
+      if (hasChildren && !collapsed) {
+        const group = document.createElement('div');
+        group.className = 'outline-children';
+        renderOutlineNodes(entry.children, group, depth + 1, filter, visible, forceOpen);
+        container.appendChild(group);
+      }
+    }
   }
 
   function renderOutline() {
     const filter = (els.outlineSearch.value || '').trim().toLowerCase();
     els.outlineList.innerHTML = '';
-    const entries = state.outline.filter((item) => !filter || item.text.toLowerCase().includes(filter));
 
-    els.outlineEmpty.hidden = entries.length > 0;
-    if (!entries.length) {
-      els.outlineEmpty.textContent = state.outline.length ? '没有匹配的章节' : '未识别到章节结构';
+    if (!state.outline.length) {
+      els.outlineEmpty.hidden = false;
+      els.outlineEmpty.textContent = '未识别到章节结构';
+      return;
+    }
+
+    const visible = new Set();
+    let matches = state.outline;
+    if (filter) {
+      matches = state.outline.filter((item) => item.text.toLowerCase().includes(filter));
+      matches.forEach((item) => {
+        visible.add(item.id);
+        collectAncestors(item, visible);
+      });
+    }
+
+    els.outlineEmpty.hidden = matches.length > 0;
+    if (!matches.length) {
+      els.outlineEmpty.textContent = '没有匹配的章节';
       return;
     }
 
     const fragment = document.createDocumentFragment();
-    for (const entry of state.outline) {
-      if (filter && !entry.text.toLowerCase().includes(filter)) continue;
-      const button = document.createElement('button');
-      button.className = `outline-item level-${entry.displayLevel}`;
-      button.style.setProperty('--indent', `${(entry.displayLevel - 1) * 12}px`);
-      button.dataset.id = entry.id;
-      button.title = entry.text;
-      button.innerHTML =
-        `<span class="outline-text">${MD.escapeHtml(entry.text || '（无标题）')}</span>` +
-        (entry.auto ? '<span class="outline-badge">识别</span>' : '');
-      button.addEventListener('click', () => jumpToSection(entry.id));
-      fragment.appendChild(button);
-    }
+    renderOutlineNodes(state.outlineRoots, fragment, 0, filter, visible, Boolean(filter));
     els.outlineList.appendChild(fragment);
+
     if (state.activeIndex >= 0) {
       const current = state.outline[state.activeIndex];
       if (current) setActiveOutline(current.id);
@@ -1353,6 +1457,7 @@
 
   async function saveDocument(options) {
     if (!cm) return false;
+    const silent = Boolean(options && options.silent);
     let target = state.filePath;
     if (!target || (options && options.saveAs)) {
       const suggested = `${stemName(state.filePath) || firstHeading() || 'untitled'}.md`;
@@ -1362,7 +1467,7 @@
     const content = cm.getValue();
     const res = await api.writeFile(target, content);
     if (!res.ok) {
-      toast(`保存失败：${res.error}`);
+      if (!silent) toast(`保存失败：${res.error}`);
       return false;
     }
     const previousDir = state.docDir;
@@ -1377,8 +1482,14 @@
       state.recent = list || [];
       renderRecent();
     });
-    toast('已保存');
+    if (!silent) toast('已保存');
     return true;
+  }
+
+  /** 编辑中每 5 秒自动保存：仅对已有磁盘路径的文档静默落盘，未命名文档不弹另存。 */
+  async function autoSave() {
+    if (!state.dirty || !state.filePath || !cm) return;
+    await saveDocument({ silent: true });
   }
 
   /**
@@ -1511,25 +1622,66 @@
 
   /* --------------------------------------------------------------- recent */
 
+  function isToday(ts) {
+    if (!ts) return false;
+    return new Date(ts).toDateString() === new Date().toDateString();
+  }
+
+  function formatRecentTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (isToday(ts)) return d.toTimeString().slice(0, 5);
+    return `${d.getMonth() + 1}/${d.getDate()}`;
+  }
+
+  function appendRecentGroup(label, items) {
+    if (!items.length) return;
+    const groupLabel = document.createElement('div');
+    groupLabel.className = 'group-label';
+    groupLabel.textContent = label;
+    els.recentList.appendChild(groupLabel);
+    for (const item of items) {
+      const row = document.createElement('button');
+      row.className = 'recent-row';
+      row.title = item.path;
+      row.innerHTML =
+        `<span class="r-ico">${iconFile()}</span>` +
+        `<span class="meta"><span class="r-name">${MD.escapeHtml(item.name || baseName(item.path))}</span>` +
+        `<span class="r-path">${MD.escapeHtml(item.path)}</span></span>` +
+        `<span class="r-time">${MD.escapeHtml(formatRecentTime(item.at))}</span>`;
+      row.addEventListener('click', () => {
+        closeHistoryDrop();
+        openDocument(item.path);
+      });
+      els.recentList.appendChild(row);
+    }
+  }
+
   function renderRecent() {
     els.recentList.innerHTML = '';
-    if (!state.recent.length) {
+    const query = (els.recentSearch.value || '').trim().toLowerCase();
+    let items = state.recent.slice();
+
+    if (state.recentFilter === 'today') items = items.filter((i) => i.at && isToday(i.at));
+    else if (state.recentFilter === 'earlier') items = items.filter((i) => !(i.at && isToday(i.at)));
+    if (query) {
+      items = items.filter(
+        (i) =>
+          (i.name || baseName(i.path)).toLowerCase().includes(query) ||
+          String(i.path || '').toLowerCase().includes(query)
+      );
+    }
+
+    if (!items.length) {
       const hint = document.createElement('div');
       hint.className = 'empty-hint';
-      hint.textContent = '还没有打开过文档';
+      hint.textContent = state.recent.length ? '没有匹配的记录' : '还没有打开过文档';
       els.recentList.appendChild(hint);
       return;
     }
-    for (const item of state.recent) {
-      const row = document.createElement('button');
-      row.className = 'recent-row';
-      row.innerHTML = `<span class="r-name">${MD.escapeHtml(item.name || baseName(item.path))}</span><span class="r-path">${MD.escapeHtml(
-        item.path
-      )}</span>`;
-      row.title = item.path;
-      row.addEventListener('click', () => openDocument(item.path));
-      els.recentList.appendChild(row);
-    }
+
+    appendRecentGroup('今天', items.filter((i) => i.at && isToday(i.at)));
+    appendRecentGroup('更早', items.filter((i) => !(i.at && isToday(i.at))));
   }
 
   /* ----------------------------------------------------------------- find */
@@ -1705,6 +1857,38 @@
 
   /* ------------------------------------------------------------------ ui */
 
+  function applyDrawerState() {
+    els.app.dataset.drawer = state.drawerOpen ? 'open' : 'closed';
+    els.app.dataset.pinned = state.pinned;
+    els.pinBtn.classList.toggle('on', state.pinned === 'pinned');
+    const label = els.pinBtn.querySelector('span');
+    if (label) label.textContent = state.pinned === 'pinned' ? '固定' : '取消固定';
+  }
+
+  function setDrawer(open) {
+    state.drawerOpen = open;
+    persist({ drawerOpen: open });
+    applyDrawerState();
+  }
+
+  function togglePin() {
+    state.pinned = state.pinned === 'pinned' ? 'unpinned' : 'pinned';
+    persist({ pinned: state.pinned });
+    applyDrawerState();
+  }
+
+  function closeHistoryDrop() {
+    els.historyDrop.classList.remove('open');
+  }
+
+  function setRecentFilter(filter) {
+    state.recentFilter = filter;
+    document.querySelectorAll('.htab').forEach((tab) => {
+      tab.classList.toggle('is-active', tab.dataset.filter === filter);
+    });
+    renderRecent();
+  }
+
   function setTheme(theme) {
     document.documentElement.dataset.theme = theme;
     els.hljsTheme.href = theme === 'dark' ? 'vendor/hljs/github-dark.min.css' : 'vendor/hljs/github.min.css';
@@ -1734,11 +1918,13 @@
   }
 
   function bindUi() {
-    document.querySelectorAll('.side-tab').forEach((tab) => {
+    document.querySelectorAll('.drawer-tab').forEach((tab) => {
       tab.addEventListener('click', () => {
-        document.querySelectorAll('.side-tab').forEach((item) => item.classList.toggle('is-active', item === tab));
-        document.querySelectorAll('.side-panel').forEach((panel) => {
-          panel.classList.toggle('is-active', panel.id === `panel-${tab.dataset.panel}`);
+        document.querySelectorAll('.drawer-tab').forEach((item) =>
+          item.classList.toggle('is-active', item === tab)
+        );
+        document.querySelectorAll('.drawer-pane').forEach((pane) => {
+          pane.classList.toggle('is-active', pane.id === `drawer-${tab.dataset.drawerPane}`);
         });
       });
     });
@@ -1752,20 +1938,60 @@
     });
 
     $('saveBtn').addEventListener('click', () => saveDocument());
-    $('exportBtn').addEventListener('click', exportPdf);
-    $('openBtn').addEventListener('click', openViaDialog);
+    els.exportBtnTop.addEventListener('click', exportPdf);
+    els.openBtnTop.addEventListener('click', openViaDialog);
     $('openFolderBtn').addEventListener('click', openFolder);
     $('themeBtn').addEventListener('click', () => {
       setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
-    $('clearRecentBtn').addEventListener('click', async () => {
+
+    els.recentBtn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      els.historyDrop.classList.toggle('open');
+    });
+    els.recentSearch.addEventListener('input', renderRecent);
+    document.querySelectorAll('.htab').forEach((tab) => {
+      tab.addEventListener('click', () => setRecentFilter(tab.dataset.filter));
+    });
+    els.clearRecentBtn.addEventListener('click', async () => {
       const list = await api.clearRecent();
       state.recent = list || [];
       renderRecent();
       toast('已清空最近记录');
     });
 
+    els.outlineToggle.addEventListener('click', () => setDrawer(true));
+    els.pinBtn.addEventListener('click', togglePin);
+    els.drawerCloseBtn.addEventListener('click', () => setDrawer(false));
+    els.expandAllBtn.addEventListener('click', () => {
+      state.collapsed.clear();
+      renderOutline();
+    });
+    els.collapseAllBtn.addEventListener('click', () => {
+      state.collapsed = new Set(branchIds());
+      renderOutline();
+    });
+
     els.outlineSearch.addEventListener('input', renderOutline);
+
+    // 点击抽屉/历史面板外部时：未固定抽屉收起，历史面板关闭
+    document.addEventListener('pointerdown', (event) => {
+      if (
+        state.pinned === 'unpinned' &&
+        state.drawerOpen &&
+        !els.drawer.contains(event.target) &&
+        !els.outlineToggle.contains(event.target)
+      ) {
+        setDrawer(false);
+      }
+      if (
+        els.historyDrop.classList.contains('open') &&
+        !els.historyDrop.contains(event.target) &&
+        !els.recentBtn.contains(event.target)
+      ) {
+        closeHistoryDrop();
+      }
+    });
     els.findInput.addEventListener('input', () => runFind(els.findInput.value, false));
     els.findInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
@@ -1901,30 +2127,6 @@
       els.divider.classList.remove('is-dragging');
     });
 
-    // Sidebar resize
-    document.addEventListener('pointerdown', (event) => {
-      if (event.target !== els.sidebar) return;
-      const rect = els.sidebar.getBoundingClientRect();
-      if (event.clientX - rect.right > -6) {
-        event.preventDefault();
-        state.dragging = 'sidebar';
-        document.body.style.cursor = 'col-resize';
-      }
-    });
-    document.addEventListener('pointermove', (event) => {
-      if (state.dragging !== 'sidebar') return;
-      const width = Math.min(420, Math.max(200, event.clientX));
-      document.documentElement.style.setProperty('--sidebar-width', `${width}px`);
-    });
-    document.addEventListener('pointerup', () => {
-      if (state.dragging === 'sidebar') {
-        const width = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--sidebar-width'), 10);
-        persist({ sidebarWidth: width });
-        document.body.style.cursor = '';
-      }
-      state.dragging = null;
-    });
-
     // Drag & drop: documents and images
     window.addEventListener('dragover', (event) => event.preventDefault());
     window.addEventListener('drop', async (event) => {
@@ -1997,9 +2199,8 @@
     state.settings = settings || {};
     state.recent = settings.recent || [];
 
-    if (settings.sidebarWidth) {
-      document.documentElement.style.setProperty('--sidebar-width', `${settings.sidebarWidth}px`);
-    }
+    state.drawerOpen = settings.drawerOpen !== false;
+    state.pinned = settings.pinned === 'unpinned' ? 'unpinned' : 'pinned';
     setTheme(settings.theme === 'light' ? 'light' : 'dark');
     setView(['editor', 'split', 'preview'].includes(settings.view) ? settings.view : 'preview');
     setSplitRatio(settings.splitRatio || 0.52);
@@ -2007,6 +2208,8 @@
 
     initEditor();
     bindUi();
+    applyDrawerState();
+    setInterval(autoSave, 5000);
     renderRecent();
     updateSaveState();
 
