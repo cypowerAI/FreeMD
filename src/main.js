@@ -18,6 +18,20 @@ const { pathToFileURL } = require('node:url');
 const APP_NAME = 'FreeMD';
 const IS_MAC = process.platform === 'darwin';
 
+// 打包后从资源管理器启动没有控制台，stdout/stderr 管道已关闭，
+// 此时 console 写入会抛 EPIPE 并被当作主进程未捕获异常弹窗；这里兜底吞掉写入错误。
+for (const level of ['log', 'warn', 'error', 'info', 'debug']) {
+  const original = console[level];
+  if (typeof original !== 'function') continue;
+  console[level] = (...args) => {
+    try {
+      original(...args);
+    } catch {
+      /* 管道已关闭，忽略 */
+    }
+  };
+}
+
 const MD_EXTENSIONS = ['.md', '.markdown', '.mdown', '.mkd', '.mdx', '.txt'];
 
 const DEFAULT_SETTINGS = {
@@ -93,6 +107,8 @@ function createWindow() {
     minHeight: 600,
     show: false,
     title: APP_NAME,
+    frame: false,
+    autoHideMenuBar: true,
     icon: path.join(__dirname, 'renderer', 'assets', 'logo.png'),
     backgroundColor: ensureSettings().theme === 'dark' ? '#12141a' : '#f6f5f2',
     webPreferences: {
@@ -569,6 +585,20 @@ function registerIpc() {
 
   ipcMain.handle('window:close-confirmed', () => {
     forceClose = true;
+    if (mainWindow) mainWindow.close();
+  });
+
+  ipcMain.handle('window:minimize', () => {
+    if (mainWindow) mainWindow.minimize();
+  });
+
+  ipcMain.handle('window:toggle-maximize', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    else mainWindow.maximize();
+  });
+
+  ipcMain.handle('window:request-close', () => {
     if (mainWindow) mainWindow.close();
   });
 

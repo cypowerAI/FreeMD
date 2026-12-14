@@ -154,6 +154,8 @@ input {
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 15;
+  -webkit-app-region: drag;
+  app-region: drag;
 }
 
 .brand {
@@ -203,6 +205,8 @@ input {
   gap: 6px;
   flex: 1;
   justify-content: center;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
 }
 
 .tool-btn-top {
@@ -237,6 +241,42 @@ input {
   background: var(--accent-soft);
   border-color: var(--accent-line);
   color: var(--accent);
+}
+
+.win-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.win-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: filter 0.15s ease, transform 0.15s ease;
+}
+
+.win-dot:hover {
+  filter: brightness(0.88);
+  transform: scale(1.08);
+}
+
+.win-min {
+  background: #f6c945;
+}
+
+.win-max {
+  background: #34c759;
+}
+
+.win-close {
+  background: #ff5f57;
 }
 
 /* --------------------------------------------------------------------- body */

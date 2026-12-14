@@ -44,6 +44,9 @@
     clearRecentBtn: $('clearRecentBtn'),
     openBtnTop: $('openBtnTop'),
     exportBtnTop: $('exportBtnTop'),
+    winMin: $('winMin'),
+    winMax: $('winMax'),
+    winClose: $('winClose'),
     versionLabel: $('versionLabel'),
     statSections: $('statSections'),
     statImages: $('statImages'),
@@ -1944,6 +1947,10 @@
     $('themeBtn').addEventListener('click', () => {
       setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
+
+    els.winMin.addEventListener('click', () => api.windowMinimize());
+    els.winMax.addEventListener('click', () => api.windowToggleMaximize());
+    els.winClose.addEventListener('click', () => api.windowClose());
 
     els.recentBtn.addEventListener('click', (event) => {
       event.stopPropagation();

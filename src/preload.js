@@ -56,6 +56,9 @@ contextBridge.exposeInMainWorld('freemd', {
   saveSvg: (suggestedName, content) => invoke('file:save-svg', suggestedName, content),
   setTitle: (title) => invoke('window:set-title', title),
   confirmClose: () => invoke('window:close-confirmed'),
+  windowMinimize: () => invoke('window:minimize'),
+  windowToggleMaximize: () => invoke('window:toggle-maximize'),
+  windowClose: () => invoke('window:request-close'),
 
   onMenuAction: (callback) => subscribe('menu-action', callback),
   onOpenPath: (callback) => subscribe('open-path', callback),
