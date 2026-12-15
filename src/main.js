@@ -97,9 +97,22 @@ function persistSettings(patch) {
 
 /* ---------------------------------------------------------------- window */
 
+function centeredBounds(width, height) {
+  const { screen } = require('electron');
+  const work = screen.getPrimaryDisplay().workArea;
+  const w = Math.min(width, work.width);
+  const h = Math.min(height, work.height);
+  return {
+    width: w,
+    height: h,
+    x: Math.round(work.x + Math.max(0, (work.width - w) / 2)),
+    y: Math.round(work.y + Math.max(0, (work.height - h) / 2)),
+  };
+}
+
 function restoreBounds() {
   const saved = ensureSettings().bounds;
-  if (!saved || typeof saved.width !== 'number') return { width: 1360, height: 880 };
+  if (!saved || typeof saved.width !== 'number') return centeredBounds(1200, 780);
   // Guard against a monitor that no longer exists.
   const visible = require('electron').screen.getAllDisplays().some((d) => {
     const a = d.workArea;
@@ -110,7 +123,7 @@ function restoreBounds() {
       saved.y + saved.height <= a.y + a.height + 80
     );
   });
-  if (!visible) return { width: saved.width, height: saved.height };
+  if (!visible) return centeredBounds(saved.width, saved.height);
   return { width: saved.width, height: saved.height, x: saved.x, y: saved.y };
 }
 
@@ -172,6 +185,7 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => {
     // 首个文档由渲染进程启动后主动领取（app:take-open-path），
     // 这里不再 send，避免渲染进程尚未挂好监听时把路径丢掉。
+    mainWindow.maximize();
     mainWindow.show();
   });
 
@@ -609,8 +623,12 @@ function registerIpc() {
 
   ipcMain.handle('window:toggle-maximize', () => {
     if (!mainWindow) return;
-    if (mainWindow.isMaximized()) mainWindow.unmaximize();
-    else mainWindow.maximize();
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+      mainWindow.setBounds(centeredBounds(1200, 780));
+    } else {
+      mainWindow.maximize();
+    }
   });
 
   ipcMain.handle('window:request-close', () => {
