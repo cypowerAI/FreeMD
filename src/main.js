@@ -32,6 +32,20 @@ for (const level of ['log', 'warn', 'error', 'info', 'debug']) {
   };
 }
 
+// EPIPE 不是同步抛出，而是由 stdout/stderr 流以异步 'error' 事件上报，
+// 上面的 try/catch 捕获不到；直接在流上挂监听吞掉已关闭管道的写入错误。
+for (const stream of [process.stdout, process.stderr]) {
+  if (stream && typeof stream.on === 'function') {
+    stream.on('error', () => { /* 忽略：管道已关闭 */ });
+  }
+}
+
+// 最后一道兜底：只忽略管道断开（EPIPE），其余未捕获异常仍按默认流程处理。
+process.on('uncaughtException', (err) => {
+  if (err && err.code === 'EPIPE') return;
+  console.error('[main] uncaughtException:', err);
+});
+
 const MD_EXTENSIONS = ['.md', '.markdown', '.mdown', '.mkd', '.mdx', '.txt'];
 
 const DEFAULT_SETTINGS = {
