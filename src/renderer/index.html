@@ -49,6 +49,44 @@
           </button>
         </nav>
 
+        <div class="top-right">
+          <div class="view-icons" id="viewSwitch">
+            <button data-view="editor" title="仅编辑（Ctrl+1）" aria-label="仅编辑">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <path d="M9 4v16" />
+              </svg>
+            </button>
+            <button data-view="split" title="分栏（Ctrl+2）" aria-label="分栏">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <path d="M12 4v16M4 12h16" />
+              </svg>
+            </button>
+            <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）" aria-label="仅阅读">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6.6C10.6 5.4 8.4 4.9 5.6 5.3v13.4c2.8-.4 5 .1 6.4 1.3 1.4-1.2 3.6-1.7 6.4-1.3V5.3c-2.8-.4-5 .1-6.4 1.3Z" stroke-linejoin="round" />
+                <path d="M12 6.6v13.4" />
+              </svg>
+            </button>
+          </div>
+          <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25L5.2 18.8" />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+              <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z" />
+            </svg>
+          </button>
+          <button id="saveBtn" class="icon-btn" type="button" title="保存（Ctrl+S）" aria-label="保存">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3.5h11L19 6.5V20H5V3.5Z" stroke-linejoin="round" />
+              <path d="M8.5 3.5v5h7v-5M8.5 20v-5h7v5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
         <div class="win-controls">
           <button id="winMin" class="win-dot win-min" type="button" title="最小化" aria-label="最小化">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -72,21 +110,7 @@
         <!-- 大纲 / 文件抽屉 -->
         <aside id="drawer">
           <div class="drawer-head">
-            <div class="drawer-tabs">
-              <button class="drawer-tab is-active" data-drawer-pane="outline" type="button">大纲</button>
-              <button class="drawer-tab" data-drawer-pane="files" type="button">文件</button>
-            </div>
-            <button id="drawerCloseBtn" class="pin-btn" type="button" title="收起大纲">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m14 5-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-            <button id="pinBtn" class="pin-btn on" type="button" title="固定 / 取消固定大纲">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 4h6l-.8 6.7 2.3 2.3 1.5 4H6l1.5-4 2.3-2.3L9 4Z" stroke-linejoin="round" />
-              </svg>
-              <span>固定</span>
-            </button>
+            <button id="drawerCloseBtn" class="drawer-collapse" type="button">收起</button>
           </div>
 
           <section class="drawer-pane is-active" id="drawer-outline">
@@ -101,7 +125,7 @@
             <div id="outlineEmpty" class="empty-hint">未识别到章节结构</div>
           </section>
 
-          <section class="drawer-pane" id="drawer-files">
+          <section class="drawer-pane" id="drawer-files" hidden>
             <button id="openFolderBtn" class="ghost-btn wide" type="button">打开文件夹</button>
             <div id="fileTree" class="file-tree"></div>
             <div id="fileTreeEmpty" class="empty-hint">打开一个文件夹，浏览其中的 Markdown 文档</div>
@@ -167,25 +191,7 @@
               </div>
             </div>
 
-            <div class="status-center">
-              <div class="toolbar-right">
-                <div class="segmented" id="viewSwitch">
-                  <button data-view="editor" title="仅编辑（Ctrl+1）">编辑</button>
-                  <button data-view="split" title="分栏（Ctrl+2）">分栏</button>
-                  <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）">阅读</button>
-                </div>
-                <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
-                  <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
-                    <circle cx="12" cy="12" r="4.2" />
-                    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25L5.2 18.8" />
-                  </svg>
-                  <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
-                    <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z" />
-                  </svg>
-                </button>
-                <button id="saveBtn" class="primary-btn" type="button">保存</button>
-              </div>
-            </div>
+            <div class="status-center"></div>
 
             <div class="status-right">
               <div class="status-stats">

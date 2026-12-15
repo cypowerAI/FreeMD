@@ -253,6 +253,55 @@ input {
   app-region: no-drag;
 }
 
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.view-icons {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.view-icons button {
+  width: 28px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--ink-soft);
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.view-icons button:hover {
+  color: var(--ink);
+}
+
+.view-icons button.is-active {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.view-icons svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .win-dot {
   width: 46px;
   height: 32px;
@@ -298,6 +347,11 @@ input {
 /* ------------------------------------------------------------------- drawer */
 
 #drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
   width: 232px;
   flex: 0 0 232px;
   display: flex;
@@ -306,28 +360,16 @@ input {
   background: var(--surface);
   border-right: 1px solid var(--line);
   overflow: hidden;
-  transition: width 0.22s ease, flex-basis 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 #app[data-drawer="closed"] #drawer {
-  width: 0;
-  flex-basis: 0;
-  border-right-color: transparent;
-}
-
-#app[data-pinned="unpinned"] #drawer {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 20;
-  box-shadow: var(--shadow-md);
-}
-
-#app[data-pinned="unpinned"][data-drawer="closed"] #drawer {
   transform: translateX(-100%);
   width: 232px;
   flex-basis: 0;
+  border-right-color: transparent;
+  box-shadow: none;
 }
 
 .drawer-head {
@@ -337,57 +379,17 @@ input {
   padding: 12px 12px 8px;
 }
 
-.drawer-tabs {
-  display: flex;
-  gap: 2px;
-  flex: 1;
-}
-
-.drawer-tab {
-  padding: 7px 10px;
+.drawer-collapse {
+  padding: 6px 11px;
   font-size: 12.5px;
+  font-weight: 400;
   color: var(--ink-soft);
-  border-bottom: 2px solid transparent;
-  border-radius: 6px 6px 0 0;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-.drawer-tab:hover {
-  color: var(--ink);
-}
-
-.drawer-tab.is-active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-  font-weight: 600;
-}
-
-.pin-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 9px;
   border-radius: 7px;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--ink-soft);
-  font-size: 11.5px;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
-.pin-btn svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-}
-
-.pin-btn.on {
+.drawer-collapse:hover {
   color: var(--accent);
-  border-color: var(--accent-line);
   background: var(--accent-soft);
 }
 
@@ -858,14 +860,14 @@ input {
   gap: 10px;
   padding: 16px 10px;
   border-radius: 0 12px 12px 0;
-  background: var(--accent);
-  color: #fff;
+  background: #d9dce1;
+  color: #17191d;
   border: none;
   box-shadow: var(--shadow-md);
   writing-mode: vertical-rl;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.24em;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 400;
   transition: background 0.15s ease;
 }
 
@@ -873,7 +875,7 @@ input {
   width: 16px;
   height: 16px;
   fill: none;
-  stroke: #fff;
+  stroke: #17191d;
   stroke-width: 1.8;
   writing-mode: horizontal-tb;
 }
@@ -887,8 +889,8 @@ input {
 }
 
 .outline-pill:hover {
-  background: var(--accent-ink);
-  color: #fff;
+  background: #c6cad1;
+  color: #17191d;
 }
 
 #app[data-drawer="open"] .outline-pill {

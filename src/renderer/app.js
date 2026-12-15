@@ -18,7 +18,6 @@
     app: $('app'),
     drawer: $('drawer'),
     outlineToggle: $('outlineToggle'),
-    pinBtn: $('pinBtn'),
     drawerCloseBtn: $('drawerCloseBtn'),
     workspace: $('workspace'),
     editorPane: $('editorPane'),
@@ -1560,6 +1559,7 @@
   }
 
   function renderTree() {
+    if (!els.fileTree) return;
     els.fileTree.innerHTML = '';
     els.fileTreeEmpty.hidden = Boolean(state.folderTree);
     if (!state.folderTree) return;
@@ -1862,21 +1862,11 @@
 
   function applyDrawerState() {
     els.app.dataset.drawer = state.drawerOpen ? 'open' : 'closed';
-    els.app.dataset.pinned = state.pinned;
-    els.pinBtn.classList.toggle('on', state.pinned === 'pinned');
-    const label = els.pinBtn.querySelector('span');
-    if (label) label.textContent = state.pinned === 'pinned' ? '固定' : '取消固定';
   }
 
   function setDrawer(open) {
     state.drawerOpen = open;
     persist({ drawerOpen: open });
-    applyDrawerState();
-  }
-
-  function togglePin() {
-    state.pinned = state.pinned === 'pinned' ? 'unpinned' : 'pinned';
-    persist({ pinned: state.pinned });
     applyDrawerState();
   }
 
@@ -1921,17 +1911,6 @@
   }
 
   function bindUi() {
-    document.querySelectorAll('.drawer-tab').forEach((tab) => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.drawer-tab').forEach((item) =>
-          item.classList.toggle('is-active', item === tab)
-        );
-        document.querySelectorAll('.drawer-pane').forEach((pane) => {
-          pane.classList.toggle('is-active', pane.id === `drawer-${tab.dataset.drawerPane}`);
-        });
-      });
-    });
-
     document.querySelectorAll('#viewSwitch button').forEach((button) => {
       button.addEventListener('click', () => setView(button.dataset.view));
     });
@@ -1943,7 +1922,8 @@
     $('saveBtn').addEventListener('click', () => saveDocument());
     els.exportBtnTop.addEventListener('click', exportPdf);
     els.openBtnTop.addEventListener('click', openViaDialog);
-    $('openFolderBtn').addEventListener('click', openFolder);
+    const openFolderBtn = $('openFolderBtn');
+    if (openFolderBtn) openFolderBtn.addEventListener('click', openFolder);
     $('themeBtn').addEventListener('click', () => {
       setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
@@ -1968,7 +1948,6 @@
     });
 
     els.outlineToggle.addEventListener('click', () => setDrawer(true));
-    els.pinBtn.addEventListener('click', togglePin);
     els.drawerCloseBtn.addEventListener('click', () => setDrawer(false));
     els.expandAllBtn.addEventListener('click', () => {
       state.collapsed.clear();
@@ -1984,7 +1963,6 @@
     // 点击抽屉/历史面板外部时：未固定抽屉收起，历史面板关闭
     document.addEventListener('pointerdown', (event) => {
       if (
-        state.pinned === 'unpinned' &&
         state.drawerOpen &&
         !els.drawer.contains(event.target) &&
         !els.outlineToggle.contains(event.target)
