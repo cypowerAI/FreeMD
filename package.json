@@ -39,6 +39,7 @@
     "appId": "ai.cypowerai.freemd",
     "productName": "FreeMD",
     "copyright": "Copyright © 2026 cypowerAI",
+    "afterPack": "./build/after-pack.js",
     "directories": {
       "output": "release",
       "buildResources": "build"
