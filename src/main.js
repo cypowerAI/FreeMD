@@ -56,6 +56,7 @@ const DEFAULT_SETTINGS = {
   previewFontSize: 16,
   splitRatio: 0.52,
   drawerOpen: false,
+  drawerWidth: 232,
   pinned: 'pinned',
   bounds: null
 };

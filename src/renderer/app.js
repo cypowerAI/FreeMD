@@ -17,6 +17,7 @@
   const els = {
     app: $('app'),
     drawer: $('drawer'),
+    drawerResizer: $('drawerResizer'),
     outlineToggle: $('outlineToggle'),
     drawerCloseBtn: $('drawerCloseBtn'),
     workspace: $('workspace'),
@@ -93,6 +94,7 @@
     recentFilter: 'all',
     collapsed: new Set(),
     drawerOpen: false,
+    drawerWidth: 232,
     pinned: 'pinned',
     find: { open: false, query: '', hits: [], index: 0 },
     syncUntil: 0,
@@ -1864,6 +1866,15 @@
     els.app.dataset.drawer = state.drawerOpen ? 'open' : 'closed';
   }
 
+  function clampDrawerWidth(value) {
+    const w = Number(value) || 232;
+    return Math.min(420, Math.max(180, w));
+  }
+
+  function applyDrawerWidth() {
+    els.app.style.setProperty('--drawer-w', `${state.drawerWidth}px`);
+  }
+
   function setDrawer(open) {
     state.drawerOpen = open;
     persist({ drawerOpen: open });
@@ -2112,6 +2123,26 @@
       els.divider.classList.remove('is-dragging');
     });
 
+    let drawerDrag = null;
+    els.drawerResizer.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      els.drawerResizer.setPointerCapture(event.pointerId);
+      drawerDrag = { startX: event.clientX, startW: state.drawerWidth };
+      els.drawerResizer.classList.add('is-dragging');
+      state.dragging = 'drawer';
+    });
+    els.drawerResizer.addEventListener('pointermove', (event) => {
+      if (state.dragging !== 'drawer' || !drawerDrag) return;
+      state.drawerWidth = clampDrawerWidth(drawerDrag.startW + (event.clientX - drawerDrag.startX));
+      applyDrawerWidth();
+    });
+    els.drawerResizer.addEventListener('pointerup', () => {
+      state.dragging = null;
+      drawerDrag = null;
+      els.drawerResizer.classList.remove('is-dragging');
+      persist({ drawerWidth: state.drawerWidth });
+    });
+
     // Drag & drop: documents and images
     window.addEventListener('dragover', (event) => event.preventDefault());
     window.addEventListener('drop', async (event) => {
@@ -2185,6 +2216,8 @@
     state.recent = settings.recent || [];
 
     state.drawerOpen = settings.drawerOpen === true;
+    state.drawerWidth = clampDrawerWidth(settings.drawerWidth || 232);
+    applyDrawerWidth();
     state.pinned = settings.pinned === 'unpinned' ? 'unpinned' : 'pinned';
     setTheme(settings.theme === 'light' ? 'light' : 'dark');
     setView(['editor', 'split', 'preview'].includes(settings.view) ? settings.view : 'preview');

@@ -49,15 +49,6 @@
           </button>
         </nav>
 
-        <div class="top-right">
-          <button id="saveBtn" class="icon-btn" type="button" title="保存（Ctrl+S）" aria-label="保存">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 3.5h11L19 6.5V20H5V3.5Z" stroke-linejoin="round" />
-              <path d="M8.5 3.5v5h7v-5M8.5 20v-5h7v5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </button>
-        </div>
-
         <div class="win-controls">
           <button id="winMin" class="win-dot win-min" type="button" title="最小化" aria-label="最小化">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -101,6 +92,7 @@
             <div id="fileTree" class="file-tree"></div>
             <div id="fileTreeEmpty" class="empty-hint">打开一个文件夹，浏览其中的 Markdown 文档</div>
           </section>
+          <div id="drawerResizer" class="drawer-resizer" title="拖拽调整宽度"></div>
         </aside>
 
         <!-- 抽屉收起时的悬浮入口 -->
@@ -172,14 +164,13 @@
               <div class="view-icons" id="viewSwitch">
                 <button data-view="editor" title="仅编辑（Ctrl+1）" aria-label="仅编辑">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="4" y="4" width="16" height="16" rx="2" />
-                    <path d="M9 4v16" />
+                    <path d="M4 20l1.1-4.3L15.6 5.2a2.1 2.1 0 0 1 3 3L8.3 18.9 4 20Z" stroke-linejoin="round" />
                   </svg>
                 </button>
                 <button data-view="split" title="分栏（Ctrl+2）" aria-label="分栏">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="4" y="4" width="16" height="16" rx="2" />
-                    <path d="M12 4v16M4 12h16" />
+                    <rect x="3" y="4" width="7.5" height="16" rx="1.6" />
+                    <rect x="13.5" y="4" width="7.5" height="16" rx="1.6" />
                   </svg>
                 </button>
                 <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）" aria-label="仅阅读">
@@ -189,6 +180,12 @@
                   </svg>
                 </button>
               </div>
+              <button id="saveBtn" class="icon-btn" type="button" title="保存（Ctrl+S）" aria-label="保存">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 3.5h11L19 6.5V20H5V3.5Z" stroke-linejoin="round" />
+                  <path d="M8.5 3.5v5h7v-5M8.5 20v-5h7v5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
               <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
                 <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
                   <circle cx="12" cy="12" r="4.2" />
