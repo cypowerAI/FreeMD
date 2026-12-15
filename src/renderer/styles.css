@@ -633,9 +633,15 @@ input {
 
 /* ------------------------------------------------------------- history drop */
 
+.recent-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
 .history-drop {
   position: absolute;
-  top: 12px;
+  top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
   width: 440px;

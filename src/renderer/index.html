@@ -33,13 +33,41 @@
             </svg>
             <span>打开文件</span>
           </button>
-          <button id="recentBtn" class="tool-btn-top" type="button" title="最近打开">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 7.5V12l3 2" stroke-linecap="round" />
-            </svg>
-            <span>最近</span>
-          </button>
+          <div class="recent-anchor">
+            <button id="recentBtn" class="tool-btn-top" type="button" title="最近打开">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.5V12l3 2" stroke-linecap="round" />
+              </svg>
+              <span>最近</span>
+            </button>
+
+            <!-- 最近打开 / 历史记录下拉 -->
+            <div id="historyDrop" class="history-drop">
+              <div class="history-head">
+                <h3>历史记录</h3>
+                <button id="clearRecentBtn" class="clear-all" type="button">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 7h16M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <span>清空所有</span>
+                </button>
+              </div>
+              <div class="history-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+                </svg>
+                <input id="recentSearch" type="search" placeholder="搜索最近打开…" autocomplete="off" />
+              </div>
+              <div class="htabs">
+                <span class="htab is-active" data-filter="all">全部</span>
+                <span class="htab" data-filter="today">今天</span>
+                <span class="htab" data-filter="earlier">更早</span>
+              </div>
+              <div id="recentList" class="recent-list"></div>
+            </div>
+          </div>
           <button id="exportBtnTop" class="tool-btn-top" type="button" title="导出 PDF（Ctrl+P）">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 3h7l4 4v13H7V3Z" stroke-linejoin="round" />
@@ -202,33 +230,7 @@
           </footer>
         </main>
       </div>
-
-      <!-- 最近打开 / 历史记录下拉 -->
-      <div id="historyDrop" class="history-drop">
-        <div class="history-head">
-          <h3>历史记录</h3>
-          <button id="clearRecentBtn" class="clear-all" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7M6.5 7l1 12.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5l1-12.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            <span>清空所有</span>
-          </button>
-        </div>
-        <div class="history-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" stroke-linecap="round" />
-          </svg>
-          <input id="recentSearch" type="search" placeholder="搜索最近打开…" autocomplete="off" />
-        </div>
-        <div class="htabs">
-          <span class="htab is-active" data-filter="all">全部</span>
-          <span class="htab" data-filter="today">今天</span>
-          <span class="htab" data-filter="earlier">更早</span>
-        </div>
-        <div id="recentList" class="recent-list"></div>
       </div>
-    </div>
 
     <div id="lightbox" class="lightbox" hidden>
       <div id="lightboxStage" class="lightbox-stage">
