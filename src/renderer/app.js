@@ -26,6 +26,7 @@
     divider: $('divider'),
     preview: $('preview'),
     previewScroll: $('previewScroll'),
+    backToTop: $('backToTop'),
     previewTop: document.querySelector('.preview-top'),
     docTitle: $('docTitle'),
     docPath: $('docPath'),
@@ -431,6 +432,17 @@
     if (!target) return;
     const top = target.getBoundingClientRect().top - els.previewScroll.getBoundingClientRect().top + els.previewScroll.scrollTop;
     els.previewScroll.scrollTo({ top: Math.max(0, top - 20), behavior: 'smooth' });
+  }
+
+  function updateBackToTop() {
+    if (!els.backToTop) return;
+    els.backToTop.classList.toggle('visible', els.previewScroll.scrollTop > 240);
+  }
+
+  function scrollPreviewToTop() {
+    els.previewScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    const scroller = cm && cm.getScrollerElement ? cm.getScrollerElement() : null;
+    if (scroller) scroller.scrollTop = 0;
   }
 
   function decoratePreview() {
@@ -1414,6 +1426,7 @@
     setDocHeader();
     renderPreview();
     els.previewScroll.scrollTop = 0;
+    updateBackToTop();
     updateCursorStatus();
     if (doc.path) {
       api.addRecent(doc.path).then((list) => {
@@ -2004,7 +2017,12 @@
     els.previewScroll.addEventListener('scroll', () => {
       syncScroll(els.previewScroll, cm.getScrollerElement());
       updateActiveSection();
+      updateBackToTop();
     });
+
+    if (els.backToTop) {
+      els.backToTop.addEventListener('click', scrollPreviewToTop);
+    }
 
     els.preview.addEventListener('click', (event) => {
       const diagram = event.target.closest('.mermaid-block');
