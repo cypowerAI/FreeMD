@@ -857,7 +857,6 @@ input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
   padding: 16px 10px;
   border-radius: 0 12px 12px 0;
   background: #d9dce1;
@@ -869,23 +868,6 @@ input {
   font-size: 12.5px;
   font-weight: 400;
   transition: background 0.15s ease;
-}
-
-.outline-pill svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: #17191d;
-  stroke-width: 1.8;
-  writing-mode: horizontal-tb;
-}
-
-.outline-pill .pill-arrow {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2.2;
-  writing-mode: horizontal-tb;
-  flex: 0 0 auto;
 }
 
 .outline-pill:hover {
@@ -1908,9 +1890,24 @@ mark.find-hit.is-current {
 .status-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   min-width: 0;
   flex: 0 1 auto;
+}
+
+.status-right .view-icons {
+  gap: 2px;
+  padding: 1px;
+}
+
+.status-right .view-icons button {
+  width: 26px;
+  height: 24px;
+}
+
+.status-right .icon-btn {
+  width: 28px;
+  height: 28px;
 }
 
 .status-stats {
