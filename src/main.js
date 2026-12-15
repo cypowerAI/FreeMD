@@ -41,7 +41,7 @@ const DEFAULT_SETTINGS = {
   lastFile: null,
   previewFontSize: 16,
   splitRatio: 0.52,
-  drawerOpen: true,
+  drawerOpen: false,
   pinned: 'pinned',
   bounds: null
 };

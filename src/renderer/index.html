@@ -50,9 +50,21 @@
         </nav>
 
         <div class="win-controls">
-          <button id="winMin" class="win-dot win-min" type="button" title="最小化" aria-label="最小化"></button>
-          <button id="winMax" class="win-dot win-max" type="button" title="最大化 / 还原" aria-label="最大化 / 还原"></button>
-          <button id="winClose" class="win-dot win-close" type="button" title="关闭" aria-label="关闭"></button>
+          <button id="winMin" class="win-dot win-min" type="button" title="最小化" aria-label="最小化">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button id="winMax" class="win-dot win-max" type="button" title="最大化 / 还原" aria-label="最大化 / 还原">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="5" width="14" height="14" rx="1.5" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button id="winClose" class="win-dot win-close" type="button" title="关闭" aria-label="关闭">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+            </svg>
+          </button>
         </div>
       </header>
 
@@ -98,43 +110,13 @@
 
         <!-- 抽屉收起时的悬浮入口 -->
         <button id="outlineToggle" class="outline-pill" type="button" title="查看大纲">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
-            <path d="M7 6h.01M7 12h.01M7 18h.01" stroke-linecap="round" />
-          </svg>
           <span>查看大纲</span>
+          <svg class="pill-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m9 5 7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </button>
 
         <main id="main">
-          <header id="toolbar">
-            <div class="doc-head">
-              <h1 id="docTitle">未命名</h1>
-              <div class="doc-sub">
-                <span id="docPath" title="">未打开文件</span>
-                <span class="sep">·</span>
-                <span id="dirtyFlag" class="save-state">新建文档</span>
-              </div>
-            </div>
-
-            <div class="toolbar-right">
-              <div class="segmented" id="viewSwitch">
-                <button data-view="editor" title="仅编辑（Ctrl+1）">编辑</button>
-                <button data-view="split" title="分栏（Ctrl+2）">分栏</button>
-                <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）">阅读</button>
-              </div>
-              <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
-                  <circle cx="12" cy="12" r="4.2" />
-                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25L5.2 18.8" />
-                </svg>
-                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
-                  <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z" />
-                </svg>
-              </button>
-              <button id="saveBtn" class="primary-btn" type="button">保存</button>
-            </div>
-          </header>
-
           <div id="workspace" data-view="preview">
             <section id="editorPane" class="pane pane-editor">
               <div class="format-bar">
@@ -175,13 +157,44 @@
 
           <footer id="statusbar">
             <div class="status-left">
-              <span id="statSections"><em>0</em> 章节</span>
-              <span id="statImages"><em>0</em> 图片</span>
-              <span id="statMath"><em>0</em> 公式</span>
-              <span id="statDiagrams" hidden><em>0</em> 图表</span>
-              <span id="statWords"><em>0</em> 字</span>
+              <div class="doc-head">
+                <h1 id="docTitle">未命名</h1>
+                <div class="doc-sub">
+                  <span id="docPath" title="">未打开文件</span>
+                  <span class="sep">·</span>
+                  <span id="dirtyFlag" class="save-state">新建文档</span>
+                </div>
+              </div>
             </div>
+
+            <div class="status-center">
+              <div class="toolbar-right">
+                <div class="segmented" id="viewSwitch">
+                  <button data-view="editor" title="仅编辑（Ctrl+1）">编辑</button>
+                  <button data-view="split" title="分栏（Ctrl+2）">分栏</button>
+                  <button data-view="preview" class="is-active" title="仅阅读（Ctrl+3）">阅读</button>
+                </div>
+                <button id="themeBtn" class="icon-btn" title="切换主题（Ctrl+Shift+L）" aria-label="切换主题">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun">
+                    <circle cx="12" cy="12" r="4.2" />
+                    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.55 1.55M17.25 17.25l1.55 1.55M18.8 5.2l-1.55 1.55M6.75 17.25L5.2 18.8" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-moon">
+                    <path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4Z" />
+                  </svg>
+                </button>
+                <button id="saveBtn" class="primary-btn" type="button">保存</button>
+              </div>
+            </div>
+
             <div class="status-right">
+              <div class="status-stats">
+                <span id="statSections"><em>0</em> 章节</span>
+                <span id="statImages"><em>0</em> 图片</span>
+                <span id="statMath"><em>0</em> 公式</span>
+                <span id="statDiagrams" hidden><em>0</em> 图表</span>
+                <span id="statWords"><em>0</em> 字</span>
+              </div>
               <span id="versionLabel" class="version"></span>
               <span id="statCursor">行 1 · 列 1</span>
               <span id="statMode">GFM</span>

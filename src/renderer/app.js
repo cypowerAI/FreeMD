@@ -93,7 +93,7 @@
     recent: [],
     recentFilter: 'all',
     collapsed: new Set(),
-    drawerOpen: true,
+    drawerOpen: false,
     pinned: 'pinned',
     find: { open: false, query: '', hits: [], index: 0 },
     syncUntil: 0,
@@ -2206,7 +2206,7 @@
     state.settings = settings || {};
     state.recent = settings.recent || [];
 
-    state.drawerOpen = settings.drawerOpen !== false;
+    state.drawerOpen = settings.drawerOpen === true;
     state.pinned = settings.pinned === 'unpinned' ? 'unpinned' : 'pinned';
     setTheme(settings.theme === 'light' ? 'light' : 'dark');
     setView(['editor', 'split', 'preview'].includes(settings.view) ? settings.view : 'preview');
