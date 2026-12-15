@@ -1401,6 +1401,25 @@ html[data-theme="dark"] .primary-btn {
   stroke-linejoin: round;
 }
 
+.back-to-top.launch svg {
+  animation: rocket-launch 0.62s ease-out forwards;
+}
+
+@keyframes rocket-launch {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  55% {
+    transform: translateY(-14px) scale(0.92);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-28px) scale(0.68);
+    opacity: 0;
+  }
+}
+
 /* ------------------------------------------------------------ markdown body */
 
 .markdown-body {

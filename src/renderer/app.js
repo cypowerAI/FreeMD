@@ -443,6 +443,14 @@
     els.previewScroll.scrollTo({ top: 0, behavior: 'smooth' });
     const scroller = cm && cm.getScrollerElement ? cm.getScrollerElement() : null;
     if (scroller) scroller.scrollTop = 0;
+    if (els.backToTop) {
+      els.backToTop.classList.remove('launch');
+      void els.backToTop.offsetWidth;
+      els.backToTop.classList.add('launch');
+      setTimeout(() => {
+        if (els.backToTop) els.backToTop.classList.remove('launch');
+      }, 660);
+    }
   }
 
   function decoratePreview() {
