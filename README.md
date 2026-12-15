@@ -2,7 +2,7 @@
 
 > 专注阅读体验的 Markdown 阅读器与编辑器。自动识别文档中的**图像**、**公式**、**图表**与**章节结构**，并据此生成可点击、可联动的目录导航。
 
-FreeMD 是一个基于 Electron 的桌面应用：左栏是章节大纲与文件浏览，中间是编辑区，右侧是排版后的阅读视图。它把「读」和「写」放在同一个窗口里，滚动位置双向同步。
+FreeMD 是一个基于 Electron 的桌面应用：章节大纲以悬浮抽屉形式叠加在正文之上，中间是编辑区，右侧是排版后的阅读视图。它把「读」和「写」放在同一个窗口里，滚动位置双向同步。
 
 ![FreeMD 界面演示](docs/introduce.gif)
 
@@ -10,16 +10,16 @@ FreeMD 是一个基于 Electron 的桌面应用：左栏是章节大纲与文件
 
 ## 下载安装
 
-从 [Releases](https://github.com/cypowerAI/FreeMD/releases/latest) 页面下载对应平台的安装包（当前版本 **1.0.14**：修复 Windows 快捷方式与开始菜单图标，统一显示产品吉祥物）：
+从 [Releases](https://github.com/cypowerAI/FreeMD/releases/latest) 页面下载对应平台的安装包（当前版本 **2.0.0**：界面重构为无边框窗口 + 悬浮大纲抽屉，视图/主题/保存控件下沉状态栏，新增回到顶部火箭按钮）：
 
 | 平台 | 文件 | 类型 |
 | --- | --- | --- |
-| Windows | `FreeMD-1.0.14-win-x64.exe` | NSIS 安装程序（可选安装目录、创建桌面快捷方式） |
-| Windows | `FreeMD-1.0.14-portable-x64.exe` | 免安装绿色版，双击即用 |
-| Linux (x64) | `FreeMD-1.0.14-linux-x64.deb` | Debian / Ubuntu 安装包，`sudo apt install ./FreeMD-1.0.14-linux-x64.deb` |
-| Linux (x64) | `FreeMD-1.0.14-linux-x64.AppImage` | 通用免安装包，下载后 `chmod +x` 直接运行，适用于 Fedora / Arch / 其他发行版 |
-| macOS (Intel) | `FreeMD-1.0.14-mac-x64.zip` | 解压后拖入「应用程序」 |
-| macOS (Apple Silicon) | `FreeMD-1.0.14-mac-arm64.zip` | 解压后拖入「应用程序」 |
+| Windows | `FreeMD-2.0.0-win-x64.exe` | NSIS 安装程序（可选安装目录、创建桌面快捷方式） |
+| Windows | `FreeMD-2.0.0-portable-x64.exe` | 免安装绿色版，双击即用 |
+| Linux (x64) | `FreeMD-2.0.0-linux-x64.deb` | Debian / Ubuntu 安装包，`sudo apt install ./FreeMD-2.0.0-linux-x64.deb` |
+| Linux (x64) | `FreeMD-2.0.0-linux-x64.AppImage` | 通用免安装包，下载后 `chmod +x` 直接运行，适用于 Fedora / Arch / 其他发行版 |
+| macOS (Intel) | `FreeMD-2.0.0-mac-x64.zip` | 解压后拖入「应用程序」 |
+| macOS (Apple Silicon) | `FreeMD-2.0.0-mac-arm64.zip` | 解压后拖入「应用程序」 |
 
 > macOS 版本未做代码签名。首次打开若提示「无法验证开发者」，请在「访达」中右键点击 FreeMD.app → 打开，或执行 `xattr -cr FreeMD.app` 后再启动。
 >
