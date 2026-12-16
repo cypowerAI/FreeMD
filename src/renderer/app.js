@@ -10,6 +10,35 @@
 
   const $ = (id) => document.getElementById(id);
 
+  // Forward renderer-level errors to the main process so they land in the
+  // on-disk log file. Console output is mirrored separately by the main
+  // process via the webContents console-message event.
+  function reportToLog(level, message, stack) {
+    try {
+      if (api && typeof api.writeLog === 'function') {
+        api.writeLog(level, String(message || ''), typeof stack === 'string' ? stack : '');
+      }
+    } catch {
+      /* 日志上报失败不得二次抛错 */
+    }
+  }
+
+  window.addEventListener('error', (event) => {
+    const err = event.error;
+    const stack =
+      err && err.stack
+        ? err.stack
+        : `${event.filename || ''}:${event.lineno || 0}:${event.colno || 0}`;
+    reportToLog('error', event.message || 'window error', stack);
+  });
+
+  window.addEventListener('unhandledrejection', (event) => {
+    const reason = event.reason;
+    const message = reason instanceof Error ? reason.message : 'unhandled rejection';
+    const stack = reason instanceof Error && reason.stack ? reason.stack : String(reason || '');
+    reportToLog('error', message, stack);
+  });
+
   /** UML 标识符：去掉空白与特殊符号，转成 Mermaid 可用的节点名。 */
   const umlIdent = (name) =>
     String(name || '').trim().replace(/[^\w\u4e00-\u9fa5]/g, '_').replace(/^_+|_+$/g, '') || 'Entity';

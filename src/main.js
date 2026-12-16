@@ -14,12 +14,15 @@ const fs = require('node:fs');
 const fsp = fs.promises;
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
+const logger = require('./logger');
 
 const APP_NAME = 'FreeMD';
 const IS_MAC = process.platform === 'darwin';
 
 // 打包后从资源管理器启动没有控制台，stdout/stderr 管道已关闭，
 // 此时 console 写入会抛 EPIPE 并被当作主进程未捕获异常弹窗；这里兜底吞掉写入错误。
+// 同时把 console 的告警/错误镜像写入日志文件，便于事后定位。
+const consoleMirror = { log: 'info', warn: 'warn', error: 'error', info: 'info', debug: 'debug' };
 for (const level of ['log', 'warn', 'error', 'info', 'debug']) {
   const original = console[level];
   if (typeof original !== 'function') continue;
@@ -28,6 +31,11 @@ for (const level of ['log', 'warn', 'error', 'info', 'debug']) {
       original(...args);
     } catch {
       /* 管道已关闭，忽略 */
+    }
+    try {
+      logger[consoleMirror[level]]('[main]', ...args);
+    } catch {
+      /* 日志写入失败不影响应用运行 */
     }
   };
 }
@@ -40,10 +48,16 @@ for (const stream of [process.stdout, process.stderr]) {
   }
 }
 
-// 最后一道兜底：只忽略管道断开（EPIPE），其余未捕获异常仍按默认流程处理。
+// 最后一道兜底：只忽略管道断开（EPIPE），其余未捕获异常仍记录到日志。
 process.on('uncaughtException', (err) => {
   if (err && err.code === 'EPIPE') return;
+  logger.error('[main] uncaughtException:', err);
   console.error('[main] uncaughtException:', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  logger.error('[main] unhandledRejection:', reason);
+  console.error('[main] unhandledRejection:', reason);
 });
 
 const MD_EXTENSIONS = ['.md', '.markdown', '.mdown', '.mkd', '.mdx', '.txt'];
@@ -127,6 +141,26 @@ function restoreBounds() {
   return { width: saved.width, height: saved.height, x: saved.x, y: saved.y };
 }
 
+function attachRendererLogging(win) {
+  const wc = win.webContents;
+  // Electron console-message level: 0 verbose, 1 info, 2 warning, 3 error.
+  wc.on('console-message', (_event, level, message, line, sourceId) => {
+    const method = ['debug', 'info', 'warn', 'error'][level] || 'info';
+    logger[method](`[renderer] ${message}${sourceId ? ` (${sourceId}:${line})` : ''}`);
+  });
+  wc.on('render-process-gone', (_event, details) => {
+    logger.error(
+      '[renderer] render-process-gone:',
+      details && details.reason,
+      details && details.exitCode
+    );
+  });
+  wc.on('did-fail-load', (_event, errorCode, errorDescription, url) => {
+    logger.warn(`[renderer] did-fail-load: ${errorDescription} (${errorCode}) ${url || ''}`);
+  });
+  wc.on('unresponsive', () => logger.warn('[renderer] window unresponsive'));
+}
+
 function createWindow() {
   const bounds = restoreBounds();
   mainWindow = new BrowserWindow({
@@ -149,6 +183,7 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  attachRendererLogging(mainWindow);
 
   // Headless capture hook used for documentation screenshots and smoke tests.
   if (process.env.FREEMD_CAPTURE) {
@@ -329,6 +364,17 @@ function buildMenu() {
         {
           label: 'Markdown 语法参考',
           click: () => openExternal('https://commonmark.org/help/')
+        },
+        { type: 'separator' },
+        {
+          label: '打开日志目录',
+          click: () => {
+            try {
+              shell.showItemInFolder(logger.getLogFile());
+            } catch {
+              /* 目录打开失败不影响应用 */
+            }
+          }
         }
       ]
     }
@@ -480,6 +526,17 @@ function registerIpc() {
     const filePath = pendingOpenPath;
     pendingOpenPath = null;
     return filePath;
+  });
+
+  // Renderer forwards caught errors/warnings through this channel; the main
+  // process is the only side allowed to touch the filesystem.
+  ipcMain.handle('log:write', (_e, payload) => {
+    if (!payload || typeof payload !== 'object') return;
+    const message = typeof payload.message === 'string' ? payload.message : String(payload.message || '');
+    if (!message) return;
+    const method = ['error', 'warn', 'info'].includes(payload.level) ? payload.level : 'info';
+    const stack = typeof payload.stack === 'string' && payload.stack ? `\n${payload.stack}` : '';
+    logger[method]('[renderer]', message + stack);
   });
 
   ipcMain.handle('settings:get', () => ensureSettings());
@@ -671,6 +728,7 @@ if (!singleInstance) {
 
   app.whenReady().then(() => {
     app.setAppUserModelId('ai.cypowerai.freemd');
+    logger.info('[main] FreeMD starting', app.getVersion(), process.platform, process.arch);
     ensureSettings();
     registerIpc();
     buildMenu();
@@ -693,5 +751,6 @@ if (!singleInstance) {
 
   app.on('before-quit', () => {
     forceClose = true;
+    void logger.drain();
   });
 }
