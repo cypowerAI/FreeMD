@@ -77,6 +77,7 @@ sudo chown root:root /opt/FreeMD/chrome-sandbox && sudo chmod 4755 /opt/FreeMD/c
 - 保存 / 另存为、未保存修改提醒、最近打开记录
 - 一键导出 PDF（A4 排版，公式、图表与代码块保留）
 - 关联 `.md` / `.markdown` 文件，支持「打开方式」直接打开
+- 运行日志：主进程与渲染进程的告警、报错、未捕获异常写入用户数据目录下 `logs/freemd.log`（满 2 MB 轮转一份 `freemd.log.1`），可通过「帮助 → 打开日志目录」定位问题
 
 ---
 
@@ -142,6 +143,7 @@ FreeMD/
 ├── src/
 │   ├── main.js             # 主进程：窗口、菜单、对话框、文件系统、PDF 导出
 │   ├── preload.js          # contextBridge 白名单桥接
+│   ├── logger.js           # 文件日志：级别化写入、异常捕获与大小轮转
 │   └── renderer/
 │       ├── index.html      # 界面骨架
 │       ├── styles.css      # 双主题样式
