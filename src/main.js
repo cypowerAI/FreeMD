@@ -197,6 +197,12 @@ function createWindow() {
   mainWindow.on('resize', debounce(persistBounds, 400));
   mainWindow.on('move', debounce(persistBounds, 400));
 
+  const notifyMaximized = () => {
+    if (mainWindow) mainWindow.webContents.send('window:maximized-changed', mainWindow.isMaximized());
+  };
+  mainWindow.on('maximize', notifyMaximized);
+  mainWindow.on('unmaximize', notifyMaximized);
+
   mainWindow.on('close', (event) => {
     if (forceClose) return;
     event.preventDefault();
@@ -630,6 +636,8 @@ function registerIpc() {
       mainWindow.maximize();
     }
   });
+
+  ipcMain.handle('window:is-maximized', () => !!(mainWindow && mainWindow.isMaximized()));
 
   ipcMain.handle('window:request-close', () => {
     if (mainWindow) mainWindow.close();

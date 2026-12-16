@@ -10,16 +10,16 @@ FreeMD 是一个基于 Electron 的桌面应用：章节大纲以悬浮抽屉形
 
 ## 下载安装
 
-从 [Releases](https://github.com/cypowerAI/FreeMD/releases/latest) 页面下载对应平台的安装包（当前版本 **2.0.1**：界面重构为无边框窗口 + 悬浮大纲抽屉，视图/主题/保存控件下沉状态栏，新增回到顶部火箭按钮）：
+从 [Releases](https://github.com/cypowerAI/FreeMD/releases/latest) 页面下载对应平台的安装包（当前版本 **2.0.2**：修复标题栏最大化 / 还原按钮图标，还原态显示双方框叠放图标，并随窗口状态正确切换）：
 
 | 平台 | 文件 | 类型 |
 | --- | --- | --- |
-| Windows | `FreeMD-2.0.1-win-x64.exe` | NSIS 安装程序（可选安装目录、创建桌面快捷方式） |
-| Windows | `FreeMD-2.0.1-portable-x64.exe` | 免安装绿色版，双击即用 |
-| Linux (x64) | `FreeMD-2.0.1-linux-x64.deb` | Debian / Ubuntu 安装包，`sudo apt install ./FreeMD-2.0.1-linux-x64.deb` |
-| Linux (x64) | `FreeMD-2.0.1-linux-x64.AppImage` | 通用免安装包，下载后 `chmod +x` 直接运行，适用于 Fedora / Arch / 其他发行版 |
-| macOS (Intel) | `FreeMD-2.0.1-mac-x64.zip` | 解压后拖入「应用程序」 |
-| macOS (Apple Silicon) | `FreeMD-2.0.1-mac-arm64.zip` | 解压后拖入「应用程序」 |
+| Windows | `FreeMD-2.0.2-win-x64.exe` | NSIS 安装程序（可选安装目录、创建桌面快捷方式） |
+| Windows | `FreeMD-2.0.2-portable-x64.exe` | 免安装绿色版，双击即用 |
+| Linux (x64) | `FreeMD-2.0.2-linux-x64.deb` | Debian / Ubuntu 安装包，`sudo apt install ./FreeMD-2.0.2-linux-x64.deb` |
+| Linux (x64) | `FreeMD-2.0.2-linux-x64.AppImage` | 通用免安装包，下载后 `chmod +x` 直接运行，适用于 Fedora / Arch / 其他发行版 |
+| macOS (Intel) | `FreeMD-2.0.2-mac-x64.zip` | 解压后拖入「应用程序」 |
+| macOS (Apple Silicon) | `FreeMD-2.0.2-mac-arm64.zip` | 解压后拖入「应用程序」 |
 
 > macOS 版本未做代码签名。首次打开若提示「无法验证开发者」，请在「访达」中右键点击 FreeMD.app → 打开，或执行 `xattr -cr FreeMD.app` 后再启动。
 >

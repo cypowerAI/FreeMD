@@ -317,6 +317,18 @@ input {
   stroke-linejoin: round;
 }
 
+#winMax .icon-restore {
+  display: none;
+}
+
+#winMax.is-max .icon-restore {
+  display: block;
+}
+
+#winMax.is-max .icon-max {
+  display: none;
+}
+
 .win-dot:hover {
   background: var(--line-soft);
   color: var(--ink);

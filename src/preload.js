@@ -59,6 +59,8 @@ contextBridge.exposeInMainWorld('freemd', {
   windowMinimize: () => invoke('window:minimize'),
   windowToggleMaximize: () => invoke('window:toggle-maximize'),
   windowClose: () => invoke('window:request-close'),
+  isMaximized: () => invoke('window:is-maximized'),
+  onMaximizedChange: (callback) => subscribe('window:maximized-changed', callback),
 
   onMenuAction: (callback) => subscribe('menu-action', callback),
   onOpenPath: (callback) => subscribe('open-path', callback),

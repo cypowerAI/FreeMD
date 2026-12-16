@@ -1961,8 +1961,17 @@
     });
 
     els.winMin.addEventListener('click', () => api.windowMinimize());
-    els.winMax.addEventListener('click', () => api.windowToggleMaximize());
     els.winClose.addEventListener('click', () => api.windowClose());
+
+    const setMaximizedUI = (isMax) => {
+      els.winMax.classList.toggle('is-max', !!isMax);
+      const label = isMax ? '还原' : '最大化';
+      els.winMax.title = label;
+      els.winMax.setAttribute('aria-label', label);
+    };
+    els.winMax.addEventListener('click', () => api.windowToggleMaximize());
+    api.onMaximizedChange(setMaximizedUI);
+    api.isMaximized().then(setMaximizedUI);
 
     els.recentBtn.addEventListener('click', (event) => {
       event.stopPropagation();
