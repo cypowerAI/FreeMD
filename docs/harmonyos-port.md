@@ -135,3 +135,58 @@
 3. 调试设备：真机 2in1 PC 还是模拟器；`hdc` 连接方式。
 4. 体积接受度：路线 A 自带 Chromium，HAP 预计 300MB 级；若市场有大小限制，需提前评估路线 B。
 5. 华为开发者账号：登录态由本人在下载中心完成（下载 IDE 安装包的前置条件）。
+
+## 9. 实施进展记录（2026-12-17）
+
+### 9.1 运行时选型与落位
+
+- 运行时：**Electron-OH v34.8.6**（Chromium 132，对齐 OpenHarmony 6.1 / API 23 线），取自 atomgit CPF-Electron/Electron 预编译包；SHA256 已校验匹配。
+- 本地工作区：`D:\Project\doubaoWS\freemd-ohos\`（**独立于桌面 FreeMD 仓库，不提交 git**）。
+  - 制品：`runtime\v34.8.6-20260929.1-release.zip`；解包 `runtime\extracted\libelectron\`，其中 `lib.unstripped/`（1.15GB 调试符号）不进工程。
+  - 构建工程：`ohos_hap\`；产物自检 `electron\build\default\outputs\default\`。
+- 载荷落点：`web_engine\src\main\resources\resfile\resources\app\`（main.js / preload.js / logger.js / package.json / renderer 全套含 vendor 离线资源）。
+- 原生库落点：`electron\libs\arm64-v8a\`（libelectron / libadapter / libffmpeg / libc++_shared 四个 so）。
+
+### 9.2 工程配置
+
+- `bundleName`：`ai.cypowerai.freemd`；`versionCode` 2002000；`versionName` 2.0.2；应用名 FreeMD。
+- `runtimeOS`：**OpenHarmony**（避免触发商业版 HMS loader）；`compileSdkVersion` / `compatibleSdkVersion` 均为数字 **23**。
+- 首窗口 metadata：1200×780 居中。
+- 权限清单已收窄：移除读粘贴板、目录读写、定位、麦克风、相机、蓝牙、录屏、悬浮窗等 ACL 受限项；保留 INTERNET / 网络信息 / 运行锁 / 打印 / 终止前回调 / 文件访问持久化 / 窗口光标锁定等。
+
+### 9.3 主进程降级适配（OH 副本，不改动桌面基线）
+
+- 移除 `requestSingleInstanceLock` / `second-instance` / `activate`（能力探测 + try/catch）。
+- `setAppUserModelId` 包 try/catch；`getPath('documents'/'pictures')` 取不到时回退 userData 子目录。
+- 为 OH 创建 Electron Tray（窗口与托盘强绑定）。
+- 三份 JS（main/preload/logger）`node --check` 语法通过；渲染入口 `loadFile(__dirname/renderer/index.html)`、preload 与 vendor 相对路径基准核对一致。
+
+### 9.4 商业版 Kit 裁剪（SDK 23 不含 8 个商业 Kit）
+
+摘除适配：AccountKit、AppGalleryKit、CoreSpeechKit、CoreVisionKit、FileManagerServiceKit、ShareKit、StatusBarExtensionKit、StoreKit。
+
+- 从 `JsBindingMethod.ets` 注册表摘除 7 个 Bind 的 import 与 `bind()`；从 `AdapterModule.ets` 摘除 ShareAdapter。
+- 物理删除 6 个不兼容 adapter 与 7 个 Bind；`StatusBarManager.ets` 重写为 OH 空实现（保留类名、构造注入与 6 个公共方法签名，`ensureForHiddenWindow` 返回 false 走普通窗口路径）。
+- `WebBaseAbility` 的 ShareKit 分享接入置空；`Login.ets` 改占位空页；删除 `StatusBarEntryAbility.ets` 与 `QuickLoginButtonComponent.ets`，并从 module.json5 移除其注册。
+
+### 9.5 构建结果
+
+- `hvigorw assembleApp --no-daemon` **BUILD SUCCESSFUL**。
+- 未签名 HAP：`electron\build\default\outputs\default\electron-default-unsigned.hap`，192.67 MB。
+- 自检（解压核对）：4 个 so 齐全；FreeMD payload（main/preload/logger/package.json + renderer 全套 vendor 资源）齐全；Chromium 运行时资源（icudtl.dat、resources.pak、chrome_100/200_percent.pak、zh-CN/en-US.pak、snapshot_blob.bin、v8_context_snapshot.bin）齐全；`pack.info` 确认 API 23、deviceType 2in1/tablet、主入口 EntryAbility。
+- 交付副本：`dist\FreeMD-2.0.2-ohos-arm64-unsigned.hap`，SHA256 `53BF73C53CFD7B1229C56D5AE0FE66B3E9A43A4707E79B33C527317BE5B270F5`。
+
+### 9.6 运行时已知降级（编译已过，未真机验证）
+
+被摘除 Kit 对应的 JS 绑定在 OH 侧无实现，触发时回调落空，装机后重点核对：
+
+- `shell.showItemInFolder`（文件夹中显示）— 无对等能力，暂降级。
+- 桌面快捷方式、自动更新、系统分享、语音 TTS、形状识别 — 本期不暴露。
+- `shell.openExternal`（外链打开）**保留**，由 `ExternalProtocolAdapter.OpenExternal` 承载。
+
+### 9.7 当前阻塞：签名
+
+- 未签名 HAP 不能 `hdc app install`；工程内无证书 / profile（无 `.sign` 目录、无 p12/cer/p7b）。
+- 当前 `hdc list targets` 为空，**真机尚未连接**，取不到设备 UDID，无法生成绑定设备的调试 profile。
+- 签名工具：OpenHarmony SDK 23 `toolchains\lib\hap-sign-tool.jar`，支持本地自签（CA / 应用证书 / profile 证书 / sign-profile / sign-app）；也可在 DevEco Studio 内登录开发者账号走自动签名。
+- 待办：连接真机取 UDID → 生成调试证书与 profile（DevEco 自动签名或命令行自签）→ 对 HAP 签名 → `hdc install` 回归首屏、渲染、保存、PDF 导出。
