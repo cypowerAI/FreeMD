@@ -1,6 +1,6 @@
 # FreeMD HarmonyOS PC 适配方案
 
-> 状态：**方案评估 / 待启动**。当前发布管线只产出 Windows / Linux / macOS 包，鸿蒙版（HAP）是一次独立的平台适配，不是给 electron-builder 加一个目标。
+> 状态：**环境就绪 / 待搭壳工程**。DevEco Studio 26.0.1 与 OpenHarmony SDK API 23（6.1.0.32）已安装并识别；当前发布管线只产出 Windows / Linux / macOS 包，鸿蒙版（HAP）是一次独立的平台适配，不是给 electron-builder 加一个目标。
 > 评估基线：代码版本 2.0.2 + 后台日志提交；运行时 Electron 33.4.11 / Chromium 130 / Node 20.18。
 
 ## 1. 背景与结论
@@ -79,31 +79,29 @@
 | --- | --- | --- |
 | 目标系统 | KaihongOS 6.1.1 / OpenHarmony 内核 6.1.0.35 | 用户指定 |
 | API Level | **API 23**（OpenHarmony 6.1 Release） | 内核 6.1.0.35 属 6.1 Release 线 |
-| OpenHarmony Public SDK | **6.1.0.31**（API 23 Release） | 6.1-Release 公开目录 |
-| DevEco Studio | **6.1.0 Release** | 与 API 23 配套；HarmonyOS 6.1.1(24) 才对应 API 24 / DevEco 6.1.1 |
+| OpenHarmony Public SDK | **6.1.0.32**（API 23 Release，IDE 管理器在线拉取） | 本机 SDK 各组件 `oh-uni-package.json` 校验 |
+| DevEco Studio | **26.0.1 Release**（build 261.23567.138.36.2601450） | 新 IDE 可向下兼容编译 API 23 工程，`compatibleSdkVersion` 在允许区间内设到 23；设备侧能力以目标 API 为准，不得使用超 23 的接口 |
 
-### 5.2 本机环境核查（2026-12-17）
+### 5.2 本机环境核查与安装结果（2026-12-17）
 
 - 系统：Windows 11 家庭版 24H2（10.0.26300）64 位，AMD64。
 - 内存：15.7GB（低于 DevEco 推荐 16GB 线；日常使用可跑，开模拟器时需关闭其他大内存进程）。
-- 磁盘：C 盘可用 95.2GB；D 盘可用 735.1GB → IDE 与 SDK 一律落 D 盘。
-- 既有安装：未发现 DevEco Studio / HarmonyOS / OpenHarmony SDK；全局仅有 `@deveco/deveco-code` 0.2.1（Agent CLI，不替代 IDE）。
-- 目录规划：安装目录 `D:\DevEco Studio`；安装包 / SDK 缓存 `D:\DevEcoStudio-Downloads`。
+- 磁盘：安装前 C 盘约 95GB 可用、D 盘约 736GB；最终 IDE 落 D 盘，SDK 经向导接受默认路径落 C 盘，安装后 C 盘仍约 91.4GB 可用。
+- DevEco Studio：安装目录 `D:\ProgramFiles\DevEco Studio`，启动器 `bin\devecostudio64.exe`；内置 Node v24.14.1、ohpm 26.0.1.220、hvigor 包装器 `tools\hvigor\bin\hvigorw.bat`。
+- SDK 根目录：`C:\Users\devsh\AppData\Local\OpenHarmony\Sdk`。
+  - **API 23（6.1.0.32 Release）**：ArkTS(ets)、JS、Native、Previewer、Toolchains 五组件全部已安装，设置面板状态均为「已安装」；`ets/api` 下 433 个 `.d.ts` 声明；`toolchains/hdc.exe` 就位。
+  - API 26.0.0.38：ArkTS、JS、Previewer、Toolchains 已安装；Native 未安装（本工程纯 JS/ArkTS 壳，不自编译 C/C++）。
+- 代理：IDE HTTP 代理改为手动配置 `127.0.0.1:7890`（mihomo-party），「检查连接」对 developer.huawei.com 返回成功；直连时 SDK 目录请求会超时回退到本地列表。
+- 已自动创建 HVD 模拟器实例：2in1 / Tablet / Foldable / Phone（镜像尚未启动验证）。
 
 ### 5.3 待完成项
 
-- [ ] DevEco Studio 6.1.0 Release 安装包下载（**卡点**：安装包仅华为开发者下载中心分发，强制登录华为账号；匿名访问 302 到 CAS 登录页，无公开直链，归档站只有 3.1 及更早旧版）。
-- [ ] IDE 安装到 `D:\DevEco Studio`，JDK / Node / 模拟器组件按需安装。
-- [x] OpenHarmony Public SDK 6.1.0.31 预下载并解压（API 23，Windows 组件）：
-  - 原始包：`D:\DevEcoStudio-Downloads\ohos-sdk-windows_linux-public.tar.gz`（2384.1MB），SHA256 `b833b75a64ee46bbd7880921abbb49b733ec5c8171b6684c9b524d57f624cee0`，校验通过。
-  - 组件 zip：`D:\DevEcoStudio-Downloads\sdk-public\windows\`（ets / js / native / previewer / toolchains）。
-  - 已解压标准布局：`D:\DevEcoStudio-Downloads\sdk-public\ohos-sdk\`（`ets/ js/ native/ previewer/ toolchains/ manifest_tag.xml`）；IDE 装好后在 Settings > OpenHarmony SDK 指向该目录，或由 IDE 重新下载对齐。
+- [x] DevEco Studio 安装包下载与安装（用户自行完成华为账号登录后下载，装到 D 盘）。
+- [x] OpenHarmony SDK API 23 五组件安装并经 IDE 设置面板识别为「已安装」。
 - [ ] 华为开发者账号、调试证书与 profile；发布签名证书。
-- [ ] 鸿蒙 PC 真机或 2in1 模拟器；`hdc` 连通。
+- [ ] 鸿蒙 PC 真机或 2in1 模拟器；`hdc` 连通并能安装调试包。
 - [ ] Node ≥ 22（Electron-OH 自编译场景）；源码编译通常在 Ubuntu 环境进行，需确认云主机是否具备。
 - [ ] Electron-OH 预编译产物或源码仓库访问权限（GitCode `openharmony-sig/electron` / CPF-Electron）。
-
-> 下载源已排查排除：`repo.huaweicloud.com/deveco/` 为 SPA 门户无静态包；`repo.huaweicloud.com/openharmony/deveco/` 404；开鸿平台 freedownload 仅旧版 DevEco 3.5 且需申请；npm `@deveco/deveco-cli` 为薄编排层，不自带 IDE/SDK。
 
 ## 6. 里程碑建议
 
