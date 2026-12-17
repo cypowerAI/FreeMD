@@ -7,6 +7,12 @@
 
 鸿蒙 PC（纯血 HarmonyOS NEXT / OpenHarmony 2in1）不兼容 APK，应用以 **HAP** 形式分发，开发语言为 ArkTS/ArkUI，系统 Web 容器为 ArkWeb。FreeMD 现有技术栈是 Electron（Chromium + Node），不能通过现有 `electron-builder` 直接打包到鸿蒙。
 
+**已拍板决策（2026-12-17）：**
+
+- 路线：**A — Electron-OH 移植**。
+- 目标系统：**KaihongOS 6.1.1**，内核 **OpenHarmony 6.1.0.35**（对应 **API 23 / OpenHarmony 6.1 Release** 线）。
+- 功能：**PDF 导出保留不砍**，按路线 A 实测 `printToPDF`，不可用时再走 ArkTS 打印/转 PDF 兜底。
+
 可行路径有三条：
 
 | 路线 | 渲染 / Node 来源 | 代码复用度 | HAP 体积参考 | 主要代价 |
@@ -65,15 +71,39 @@
 - 打印：若保留 PDF / 打印能力，按 `@ohos.print` 要求声明 `ohos.permission.PRINT`。
 - 应用不发起网络请求（vendor 全离线），原则上不需要联网权限。
 
-## 5. 环境准备清单（当前本机均不具备）
+## 5. 环境准备清单
 
-- [ ] DevEco Studio ≥ 6.1，OHOS SDK（PC / 2in1 对应 API Level，NEXT 建议 API 12+，新系统按目标机型对齐）。
+### 5.1 版本配套（已核查）
+
+| 项 | 对齐版本 | 依据 |
+| --- | --- | --- |
+| 目标系统 | KaihongOS 6.1.1 / OpenHarmony 内核 6.1.0.35 | 用户指定 |
+| API Level | **API 23**（OpenHarmony 6.1 Release） | 内核 6.1.0.35 属 6.1 Release 线 |
+| OpenHarmony Public SDK | **6.1.0.31**（API 23 Release） | 6.1-Release 公开目录 |
+| DevEco Studio | **6.1.0 Release** | 与 API 23 配套；HarmonyOS 6.1.1(24) 才对应 API 24 / DevEco 6.1.1 |
+
+### 5.2 本机环境核查（2026-12-17）
+
+- 系统：Windows 11 家庭版 24H2（10.0.26300）64 位，AMD64。
+- 内存：15.7GB（低于 DevEco 推荐 16GB 线；日常使用可跑，开模拟器时需关闭其他大内存进程）。
+- 磁盘：C 盘可用 95.2GB；D 盘可用 735.1GB → IDE 与 SDK 一律落 D 盘。
+- 既有安装：未发现 DevEco Studio / HarmonyOS / OpenHarmony SDK；全局仅有 `@deveco/deveco-code` 0.2.1（Agent CLI，不替代 IDE）。
+- 目录规划：安装目录 `D:\DevEco Studio`；安装包 / SDK 缓存 `D:\DevEcoStudio-Downloads`。
+
+### 5.3 待完成项
+
+- [ ] DevEco Studio 6.1.0 Release 安装包下载（**卡点**：安装包仅华为开发者下载中心分发，强制登录华为账号；匿名访问 302 到 CAS 登录页，无公开直链，归档站只有 3.1 及更早旧版）。
+- [ ] IDE 安装到 `D:\DevEco Studio`，JDK / Node / 模拟器组件按需安装。
+- [x] OpenHarmony Public SDK 6.1.0.31 预下载并解压（API 23，Windows 组件）：
+  - 原始包：`D:\DevEcoStudio-Downloads\ohos-sdk-windows_linux-public.tar.gz`（2384.1MB），SHA256 `b833b75a64ee46bbd7880921abbb49b733ec5c8171b6684c9b524d57f624cee0`，校验通过。
+  - 组件 zip：`D:\DevEcoStudio-Downloads\sdk-public\windows\`（ets / js / native / previewer / toolchains）。
+  - 已解压标准布局：`D:\DevEcoStudio-Downloads\sdk-public\ohos-sdk\`（`ets/ js/ native/ previewer/ toolchains/ manifest_tag.xml`）；IDE 装好后在 Settings > OpenHarmony SDK 指向该目录，或由 IDE 重新下载对齐。
 - [ ] 华为开发者账号、调试证书与 profile；发布签名证书。
 - [ ] 鸿蒙 PC 真机或 2in1 模拟器；`hdc` 连通。
 - [ ] Node ≥ 22（Electron-OH 自编译场景）；源码编译通常在 Ubuntu 环境进行，需确认云主机是否具备。
 - [ ] Electron-OH 预编译产物或源码仓库访问权限（GitCode `openharmony-sig/electron` / CPF-Electron）。
 
-> 本机现状：仅安装了 `@deveco/deveco-code` Agent CLI（仍需 DevEco Studio 才能构建）；未发现 DevEco Studio、OHOS SDK、签名材料。
+> 下载源已排查排除：`repo.huaweicloud.com/deveco/` 为 SPA 门户无静态包；`repo.huaweicloud.com/openharmony/deveco/` 404；开鸿平台 freedownload 仅旧版 DevEco 3.5 且需申请；npm `@deveco/deveco-cli` 为薄编排层，不自带 IDE/SDK。
 
 ## 6. 里程碑建议
 
@@ -96,9 +126,14 @@
 - **体积**：路线 A 自带 Chromium，HAP 预计 300 MB 级，上架市场可能面临大小与审核关注；路线 B 体积更优但垫片成本高。
 - **系统版本碎片**：ArkWeb 内核版本随系统迭代（4.1–5.1 为 M114，6.0/6.1 为 M132，7.0 为 M144），渲染层语法需按最低目标系统内核回退检查。
 
-## 8. 待决策项（启动前确认）
+## 8. 待决策项
 
-1. 目标设备：HarmonyOS NEXT PC、OpenHarmony 2in1/平板，还是两者都覆盖。
-2. 路线选择：A（Electron-OH）/ B（ArkWeb+Node）/ C（ArkUI 重写），或先做对比验证。
-3. 交付形态：内部测试 HAP、上架应用市场，还是先出适配工程源码。
-4. 工具链与签名：是否可在本机安装 DevEco Studio 与 SDK；开发者账号、证书、真机/模拟器是否就绪。
+已确认：路线 A；目标 KaihongOS 6.1.1 / OpenHarmony 6.1.0.35；PDF 导出保留；本机安装 DevEco Studio。
+
+仍待确认：
+
+1. 交付形态：内部测试 HAP、上架应用市场，还是先出适配工程源码。
+2. 签名材料：调试证书 / profile 由谁提供；是否需要发布证书。
+3. 调试设备：真机 2in1 PC 还是模拟器；`hdc` 连接方式。
+4. 体积接受度：路线 A 自带 Chromium，HAP 预计 300MB 级；若市场有大小限制，需提前评估路线 B。
+5. 华为开发者账号：登录态由本人在下载中心完成（下载 IDE 安装包的前置条件）。
