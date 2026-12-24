@@ -93,6 +93,10 @@
     lightboxZoom: $('lightboxZoom'),
     lightboxBar: $('lightboxBar'),
     toast: $('toast'),
+    toastMsg: $('toast-msg'),
+    toastActions: $('toast-actions'),
+    toastOpenPdf: $('toast-open-pdf'),
+    toastShowDir: $('toast-show-dir'),
     hljsTheme: $('hljsTheme')
   };
 
@@ -158,11 +162,29 @@
   }
 
   let toastTimer = null;
-  function toast(message, duration = 2200) {
-    els.toast.textContent = message;
-    els.toast.classList.add('is-visible');
+  let toastPdfPath = null;
+
+  function hideToast() {
+    els.toast.classList.remove('is-visible');
+    els.toastActions.hidden = true;
+    els.toast.classList.remove('has-actions');
+    toastPdfPath = null;
+  }
+
+  function toast(message, duration = 2200, actions) {
+    els.toastMsg.textContent = message;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => els.toast.classList.remove('is-visible'), duration);
+    if (actions && actions.path) {
+      toastPdfPath = actions.path;
+      els.toastActions.hidden = false;
+      els.toast.classList.add('has-actions');
+    } else {
+      toastPdfPath = null;
+      els.toastActions.hidden = true;
+      els.toast.classList.remove('has-actions');
+    }
+    els.toast.classList.add('is-visible');
+    toastTimer = setTimeout(hideToast, duration);
   }
 
   function applySettingsCache(patch) {
@@ -1595,7 +1617,7 @@
     toast('正在生成 PDF…', 1400);
     const html = await previewHtmlForPrint();
     const res = await api.exportPdf({ html, title });
-    if (res && res.ok) toast(`PDF 已导出：${baseName(res.path)}`);
+    if (res && res.ok) toast(`PDF 已导出：${baseName(res.path)}`, 6000, { path: res.path });
     else if (res && res.error) toast(`导出失败：${res.error}`);
   }
 
@@ -1982,6 +2004,16 @@
 
     $('saveBtn').addEventListener('click', () => saveDocument());
     els.exportBtnTop.addEventListener('click', exportPdf);
+
+    els.toastOpenPdf.addEventListener('click', async () => {
+      if (!toastPdfPath) return;
+      const err = await api.openPath(toastPdfPath);
+      if (err) toast(`打开失败：${err}`);
+    });
+    els.toastShowDir.addEventListener('click', () => {
+      if (!toastPdfPath) return;
+      api.showItemInFolder(toastPdfPath);
+    });
     els.openBtnTop.addEventListener('click', openViaDialog);
     const openFolderBtn = $('openFolderBtn');
     if (openFolderBtn) openFolderBtn.addEventListener('click', openFolder);

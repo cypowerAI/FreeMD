@@ -51,6 +51,7 @@ contextBridge.exposeInMainWorld('freemd', {
 
   openExternal: (url) => invoke('shell:open-external', url),
   showItemInFolder: (filePath) => invoke('shell:show-item', filePath),
+  openPath: (filePath) => invoke('shell:open-path', filePath),
   confirmUnsaved: (name) => invoke('dialog:confirm-unsaved', name),
 
   exportPdf: (payload) => invoke('export:pdf', payload),

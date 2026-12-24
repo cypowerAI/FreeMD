@@ -260,7 +260,13 @@
       </div>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <div id="toast" class="toast">
+      <span id="toast-msg" class="toast-msg"></span>
+      <span id="toast-actions" class="toast-actions" hidden>
+        <button type="button" id="toast-open-pdf" class="toast-action">打开 PDF</button>
+        <button type="button" id="toast-show-dir" class="toast-action">所在目录</button>
+      </span>
+    </div>
 
     <script src="vendor/codemirror/codemirror.js"></script>
     <script src="vendor/codemirror/xml.js"></script>

@@ -660,6 +660,13 @@ function registerIpc() {
     if (typeof filePath === 'string' && filePath) shell.showItemInFolder(filePath);
   });
 
+  ipcMain.handle('shell:open-path', async (_e, filePath) => {
+    if (typeof filePath !== 'string' || !filePath) return '未提供文件路径';
+    if (!/\.pdf$/i.test(filePath)) return '仅支持打开 PDF 文件';
+    const err = await shell.openPath(filePath);
+    return err || '';
+  });
+
   ipcMain.handle('dialog:confirm-unsaved', async (_e, name) => {
     const res = await dialog.showMessageBox(mainWindow, {
       type: 'warning',
