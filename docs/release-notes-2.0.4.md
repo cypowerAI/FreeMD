@@ -54,9 +54,9 @@ SHA256：
 
 | 文件 | SHA256 |
 | --- | --- |
-| `FreeMD-2.0.4-win-x64.exe` | `{{SHA_WIN}}` |
-| `FreeMD-2.0.4-portable-x64.exe` | `{{SHA_PORTABLE}}` |
-| `FreeMD-2.0.4-linux-x64.deb` | `{{SHA_DEB}}` |
-| `FreeMD-2.0.4-linux-x64.AppImage` | `{{SHA_APPIMAGE}}` |
-| `FreeMD-2.0.4-mac-x64.zip` | `{{SHA_MAC_X64}}` |
-| `FreeMD-2.0.4-mac-arm64.zip` | `{{SHA_MAC_ARM64}}` |
+| `FreeMD-2.0.4-win-x64.exe` | `4fa336ea210283ab30721f5e62dc186d314bd700fddfe8e74668bba7a73e7cdb` |
+| `FreeMD-2.0.4-portable-x64.exe` | `ba8525e590b60e87fb97764c856bcb12edfcd2e0ebcd92486c7c3ae0266a26d6` |
+| `FreeMD-2.0.4-linux-x64.deb` | `802cae76cafee14a394189619331266607c53e55dfc249a50be12eba91b9d4cb` |
+| `FreeMD-2.0.4-linux-x64.AppImage` | `78e0434f105fe9bd7366386dd69cc0fababb2fe5837f3534b593d8eb66a45d0b` |
+| `FreeMD-2.0.4-mac-x64.zip` | `6609b93bffc38ac79c62a807aad2b9b12f1c30bab393589003f3ef8f965721e5` |
+| `FreeMD-2.0.4-mac-arm64.zip` | `7a32a4285948098412838607f3d6fa1dd85821a041252c96311cbf5892ba5b33` |
