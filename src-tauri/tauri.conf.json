@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "productName": "FreeMD",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "identifier": "ai.cypowerai.freemd",
   "build": {
     "frontendDist": "../src/renderer",
@@ -11,7 +11,11 @@
   "app": {
     "withGlobalTauri": true,
     "security": {
-      "csp": null
+      "csp": null,
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["**"]
+      }
     },
     "windows": [
       {

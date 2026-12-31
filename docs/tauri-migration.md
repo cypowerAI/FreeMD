@@ -94,7 +94,7 @@ release 二进制约 5.3 MB，对比同版本 Electron 包（约 113 MB）体积
 ### 本轮已修复的桥接问题
 
 - **事件订阅取错模块**：Tauri v2 全局对象里 `listen` 在 `__TAURI__.event`，不在 `__TAURI__.core`；取错会抛 `listen is not a function` 并中断 boot，导致欢迎文档不渲染。已改为从 `event` 模块取 `listen`，并对缺失模块做无订阅容错。
-- **相对图片被改写成 file://**：Electron 下渲染层把相对图片路径转成 `file://` URL；Tauri WebView 源为 `http://tauri.localhost`，`file://` 无法访问，欢迎页 banner 裂图。Tauri 环境下保留相对路径（`window.__FREEMD_TAURI__` 标记），内嵌资源走 tauri 协议；磁盘文档的相对图片映射留待第二批。
+- **相对图片被改写成 file://**：Electron 下渲染层把相对图片路径转成 `file://` URL；Tauri WebView 源为 `http://tauri.localhost`，`file://` 无法访问，欢迎页 banner 裂图。Tauri 环境下保留相对路径（`window.__FREEMD_TAURI__` 标记），内嵌资源走 tauri 协议。**磁盘文档的相对图片映射已在 v2.1.1 补齐**：相对路径按 `.md` 所在目录拼接绝对路径，经 `convertFileSrc` 走 asset 协议加载（开启 `protocol-asset` feature 与 `assetProtocol` scope）。
 - **关闭按钮死循环（点击无反应）**：Tauri v2 中 `WebviewWindow::close()` 同样会触发 `CloseRequested` 事件。初版前端确认后再次调用 `close()`，被 `prevent_close()` 二次拦下，形成死循环，窗口关不掉。对齐 Electron `forceClose` 标志机制修复：Rust 侧新增 `force_close` 状态，`CloseRequested` 回调先查标志，已确认则放行；新增 `request_close`（自定义关闭按钮入口，仍走未保存确认）与 `close_confirmed`（置标志后 `app.exit(0)` 真正退出）两条命令；bridge 的 `windowClose`/`confirmClose` 改走 invoke，不再直接调 `currentWin.close()`。
 
 ### 仍存在的链接告警（非阻断）
@@ -104,5 +104,5 @@ release 二进制约 5.3 MB，对比同版本 Electron 包（约 113 MB）体积
 
 ## 未决事项
 
-- 原生菜单/全局加速键、三按钮取消语义、单实例/文件关联二次唤起、拖拽文件原生路径、磁盘文档相对图片的 asset 协议映射、安装包品牌皮肤、非 Windows PDF 导出，均为第二批补齐项。Windows PDF 导出已接入（见上）。
-- v2.1.0 已推送 main 并打 tag 发布；Electron 既有代码与打包产物在仓库内保留不动，作为双轨对照。
+- 原生菜单/全局加速键、三按钮取消语义、单实例/文件关联二次唤起、拖拽文件原生路径、安装包品牌皮肤、非 Windows PDF 导出，均为第二批补齐项。Windows PDF 导出已接入（见上）；磁盘文档相对图片的 asset 协议映射已在 v2.1.1 补齐。
+- v2.1.0 已推送 main 并打 tag 发布；v2.1.1 修复磁盘文档相对图片加载后同样推送 main 并打 tag 发布。Electron 既有代码与打包产物在仓库内保留不动，作为双轨对照。

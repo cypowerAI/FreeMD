@@ -300,16 +300,35 @@
     return `file://${prefix}${encodeURI(normalized).replace(/#/g, '%23').replace(/\?/g, '%3F')}`;
   }
 
+  // Tauri asset 协议：把磁盘绝对路径转成 WebView 可加载的 asset URL。
+  // 需在 Cargo.toml 启用 protocol-asset feature，并在 tauri.conf.json 放开 assetProtocol scope。
+  function convertToAssetUrl(absolutePath) {
+    try {
+      const core = window.__TAURI__ && window.__TAURI__.core;
+      if (core && typeof core.convertFileSrc === 'function') {
+        return core.convertFileSrc(absolutePath);
+      }
+    } catch {
+      /* 取不到则回退保留原 src */
+    }
+    return null;
+  }
+
   function resolveImageSources(html, docDir) {
     const isTauri = Boolean(window.__FREEMD_TAURI__);
     return html.replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (full, before, src, after) => {
       if (isExternalSource(src)) return full;
-      // Tauri 的 WebView 运行在 tauri.localhost 源下，内嵌资源保留相对路径，
-      // 不改写为 file://（磁盘文档的相对图片后续再走 asset 协议映射）。
-      if (isTauri) return full;
       const decoded = decodeUriSafe(src);
+      if (!isTauri) {
+        const resolved = joinPath(docDir, decoded);
+        return `${before}${toFileUrl(resolved)}${after}`;
+      }
+      // Tauri：相对图片按当前文档所在目录解析为绝对路径，再走 asset 协议加载；
+      // 没有文档目录（欢迎页等打包内嵌资源）时保留相对路径，由资源目录提供。
+      if (!docDir) return full;
       const resolved = joinPath(docDir, decoded);
-      return `${before}${toFileUrl(resolved)}${after}`;
+      const assetUrl = convertToAssetUrl(resolved);
+      return assetUrl ? `${before}${assetUrl}${after}` : full;
     });
   }
 

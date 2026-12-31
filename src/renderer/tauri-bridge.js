@@ -41,6 +41,12 @@
       return file && typeof file.path === 'string' ? file.path : '';
     },
 
+    // 把磁盘绝对路径转成 asset 协议 URL，供 <img> 加载文档同目录图片。
+    convertFileSrc: function (filePath) {
+      if (core && typeof core.convertFileSrc === 'function') return core.convertFileSrc(filePath);
+      return filePath;
+    },
+
     info: function () {
       return invoke('app_info');
     },

@@ -10,14 +10,14 @@ FreeMD 是一个基于 **Tauri v2**（Rust 后端壳 + 原有静态渲染层）�
 
 ## 下载安装
 
-从 [Releases](https://github.com/cypowerAI/FreeMD/releases/latest) 页面下载对应平台的安装包（当前版本 **2.1.0**：由 Electron 迁移至 Tauri v2，含内存优化、PDF 章节书签、导出误报修复与 BOM 加固）：
+从 [Releases](https://github.com/cypowerAI/FreeMD/releases/latest) 页面下载对应平台的安装包（当前版本 **2.1.1**：修复磁盘 Markdown 文档的相对路径图片按文档所在目录加载，其余阅读 / 编辑 / 大纲 / 图表能力保持不变）：
 
 | 平台 | 文件 | 类型 |
 | --- | --- | --- |
-| Windows x64 | `FreeMD-2.1.0-tauri-x64-setup.exe` | NSIS 安装程序（可选安装目录、创建桌面 / 开始菜单快捷方式，关联 `.md` 文件） |
-| Windows x64 | `FreeMD-2.1.0-tauri-x64-portable.zip` | 免安装绿色版，解压后双击 `FreeMD.exe`（`WebView2Loader.dll` 必须与 exe 同目录） |
-| Linux x64 | `FreeMD_2.1.0_amd64.deb` | Debian / Ubuntu 安装包，`sudo apt install ./FreeMD_2.1.0_amd64.deb` |
-| Linux x64 | `FreeMD_2.1.0_amd64.AppImage` | 通用免安装包，下载后 `chmod +x` 直接运行，适用于 Fedora / Arch / 其他发行版 |
+| Windows x64 | `FreeMD-2.1.1-tauri-x64-setup.exe` | NSIS 安装程序（可选安装目录、创建桌面 / 开始菜单快捷方式，关联 `.md` 文件） |
+| Windows x64 | `FreeMD-2.1.1-tauri-x64-portable.zip` | 免安装绿色版，解压后双击 `FreeMD.exe`（`WebView2Loader.dll` 必须与 exe 同目录） |
+| Linux x64 | `FreeMD_2.1.1_amd64.deb` | Debian / Ubuntu 安装包，`sudo apt install ./FreeMD_2.1.1_amd64.deb` |
+| Linux x64 | `FreeMD_2.1.1_amd64.AppImage` | 通用免安装包，下载后 `chmod +x` 直接运行，适用于 Fedora / Arch / 其他发行版 |
 
 > **Windows 运行时依赖**：需系统已安装 WebView2 运行时（Windows 11 自带；Windows 10 通常随 Microsoft Edge 预装）。便携包不要只拷贝 exe，必须连同 `WebView2Loader.dll` 放在同一目录。
 >
@@ -27,7 +27,7 @@ FreeMD 是一个基于 **Tauri v2**（Rust 后端壳 + 原有静态渲染层）�
 
 ### Linux 安装说明
 
-deb 安装后可从桌面图标或终端启动；AppImage 无需安装，`chmod +x FreeMD_2.1.0_amd64.AppImage` 后直接运行，也可用 [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) 做桌面集成。
+deb 安装后可从桌面图标或终端启动；AppImage 无需安装，`chmod +x FreeMD_2.1.1_amd64.AppImage` 后直接运行，也可用 [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) 做桌面集成。
 
 缺少系统 WebKitGTK 运行时依赖时（Debian / Ubuntu）：
 
@@ -176,7 +176,7 @@ FreeMD/
 - **原生菜单 / 全局加速键**：Electron 主进程菜单未移植到 Tauri，工具栏按钮可用，菜单动作通道保留为空订阅。
 - **未保存确认框**：Tauri 消息框只有双按钮 + 关闭，关闭按「取消」近似处理，无法区分「不保存」与「取消」。
 - **单实例锁 / 文件关联二次唤起**：CLI 启动参数已领取，单实例插件与二次实例事件转发未接。
-- **磁盘文档相对图片**：Tauri WebView 源为 `tauri.localhost`，磁盘文档里的相对路径图片尚未走 asset 协议映射；内嵌资源与网络图片正常。
+- **磁盘文档相对图片**：2.1.1 起通过 Tauri asset 协议按文档所在目录解析同目录、子目录（`assets/x.png`）与上级目录（`../img/a.jpg`）图片；网络图片与应用内嵌资源不受影响。
 - **安装包品牌皮肤**：electron-builder 的 NSIS 位图 / 自定义钩子不能沿用到 Tauri bundle，本版使用 Tauri 默认安装器外观。
 - PlantUML 支持范围限于**类图与时序图**；活动图、状态图、用例图、组件图等会给出「暂不支持」提示。
 - 鸿蒙 PC（HarmonyOS / OpenHarmony 2in1）适配仍在推进中，本版本不包含 HAP 产物；进展见 `docs/harmonyos-port.md`。
