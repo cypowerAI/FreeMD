@@ -2087,6 +2087,10 @@ html[data-theme="dark"] .toast {
   gap: 8px;
 }
 
+.toast-actions[hidden] {
+  display: none;
+}
+
 .toast-action {
   appearance: none;
   border: 1px solid currentColor;
