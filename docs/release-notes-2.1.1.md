@@ -55,5 +55,5 @@ SHA256：
 | --- | --- |
 | `FreeMD-2.1.1-tauri-x64-setup.exe` | `75F434B3577F86EEA499CEF79FE10018A3F5C4AC658E3DDBBAB4A4015A83D969` |
 | `FreeMD-2.1.1-tauri-x64-portable.zip` | `5470CF9D32DEFA4C3F66234BD02C562C5FE9B22AB302E9260C6773171F3B5EAD` |
-| `FreeMD_2.1.1_amd64.deb` | 待 Linux 构建后回填 |
-| `FreeMD_2.1.1_amd64.AppImage` | 待 Linux 构建后回填 |
+| `FreeMD_2.1.1_amd64.deb` | `c7c3d4826a1ad255622f4202649035f674e16477a7f6f59aa2a6f3c726fb046b` |
+| `FreeMD_2.1.1_amd64.AppImage` | `f02c56dc6b91688994a982947a6544a35254c130f4b34880da0a7afc1ec997db` |
