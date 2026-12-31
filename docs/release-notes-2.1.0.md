@@ -47,6 +47,7 @@
 - 所有平台产物均**未做代码签名**。Windows 首次运行可能出现 SmartScreen 提示，选择「更多信息 → 仍要运行」即可。
 - 原生菜单 / 全局加速键、三按钮取消语义、单实例 / 文件关联二次唤起、拖拽文件原生路径、磁盘文档相对图片的 asset 协议映射、安装包品牌皮肤、非 Windows PDF 导出，均为第二批补齐项。
 - 链接器提示 `.rsrc merge failure: multiple non-default manifests`（embed-resource 与 Rust 默认清单重复合并），不影响启动与运行；`__TAURI_BUNDLE_TYPE variable not found` 告警仅与未启用的 updater 插件相关，可忽略。
+- Linux 编译有两条非阻断 Rust warning：跨平台 `cfg` 下未使用的 `std::process::Command` 导入、以及非 Windows 分支 return 之后的不可达语句；不影响二进制运行，列入后续批次清理。
 - Mermaid 图表内字体使用系统字体，中文标签在部分 Linux 发行版上需安装中文字体（如 `fonts-noto-cjk`）才能正常显示。
 - PlantUML 支持范围限于**类图与时序图**：活动图、状态图、用例图、组件图等会给出「暂不支持」提示。
 - 鸿蒙 PC（HarmonyOS / OpenHarmony 2in1）适配仍在推进中，本版本不包含 HAP 产物；进展见 `docs/harmonyos-port.md`。
@@ -61,5 +62,5 @@ SHA256：
 | --- | --- |
 | `FreeMD-2.1.0-tauri-x64-setup.exe` | `FB5D999B56B503228FD1F30E482F819FF298C7C5A96AC7FEC45E092F039E0EE9` |
 | `FreeMD-2.1.0-tauri-x64-portable.zip` | `F7FE59CA6B27B80D6E534E30374280A5159428C637494D84C5B8EEC631A33370` |
-| `FreeMD_2.1.0_amd64.deb` | _构建后回填_ |
-| `FreeMD_2.1.0_amd64.AppImage` | _构建后回填_ |
+| `FreeMD_2.1.0_amd64.deb` | `b34616bed07a96cc8672cda47e698a2afb53f1b835e36a84368b53e970e73bf5` |
+| `FreeMD_2.1.0_amd64.AppImage` | `be15977cf8c16604f776487dab15d52568f21453e9bdad49117f1aea2b40bfd0` |
