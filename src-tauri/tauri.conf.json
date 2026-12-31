@@ -1,0 +1,51 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "productName": "FreeMD",
+  "version": "2.1.0",
+  "identifier": "ai.cypowerai.freemd",
+  "build": {
+    "frontendDist": "../src/renderer",
+    "beforeBuildCommand": "",
+    "beforeDevCommand": ""
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "label": "main",
+        "title": "FreeMD",
+        "width": 1200,
+        "height": 780,
+        "minWidth": 900,
+        "minHeight": 600,
+        "decorations": false,
+        "transparent": false,
+        "backgroundColor": "#12141a",
+        "dragDropEnabled": true,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --disable-gpu-compositing"
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "category": "Productivity",
+    "copyright": "Copyright © 2026 cypowerAI",
+    "shortDescription": "FreeMD — Markdown reader and editor",
+    "longDescription": "FreeMD is a Markdown reader and editor with automatic detection of images, formulas and document sections, plus a section-based outline for navigation.",
+    "targets": ["nsis", "deb", "appimage"],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["md", "markdown", "mdown", "mkd"],
+        "name": "Markdown Document",
+        "role": "Editor"
+      }
+    ]
+  }
+}

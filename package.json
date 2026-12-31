@@ -1,6 +1,6 @@
 {
   "name": "freemd",
-  "version": "2.0.4",
+  "version": "2.1.0",
   "description": "FreeMD — a focused Markdown reader and editor with automatic image, formula and section recognition.",
   "main": "src/main.js",
   "author": {
@@ -23,10 +23,14 @@
     "dev": "electron . --dev",
     "pack:win": "electron-builder --win --x64 --publish never",
     "pack:linux": "electron-builder --linux deb --x64 --publish never && sudo -n bash scripts/fix-deb-sandbox.sh",
-    "dist": "electron-builder --publish never"
+    "dist": "electron-builder --publish never",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
   },
   "devDependencies": {
     "@highlightjs/cdn-assets": "^11.10.0",
+    "@tauri-apps/cli": "^2.13.1",
     "codemirror": "^5.65.18",
     "dompurify": "^3.1.6",
     "electron": "^33.0.0",
@@ -90,10 +94,17 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "FreeMD",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "differentialPackage": false,
+      "useZip": true,
+      "include": "build/installer.nsh",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "uninstallerSidebar": "build/uninstallerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp"
     },
     "portable": {
-      "artifactName": "FreeMD-${version}-portable-${arch}.${ext}"
+      "artifactName": "FreeMD-${version}-portable-${arch}.${ext}",
+      "splashImage": "build/splash.bmp"
     },
     "linux": {
       "icon": "build/icons",

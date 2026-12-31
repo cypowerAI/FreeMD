@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 520px; height: 340px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(165deg, #0b1418 0%, #0e1c20 55%, #0a1114 100%);
+    color: #f2f7f6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .grid { position: absolute; inset: 0;
+    background-image: radial-gradient(#ffffff 0.7px, transparent 0.7px);
+    background-size: 22px 22px; opacity: 0.06; }
+  .glow { position: absolute; width: 360px; height: 300px; left: 80px; top: 30px;
+    background: radial-gradient(circle, #2fd0ad 0%, transparent 68%); opacity: 0.14; }
+  .wrap { position: relative; text-align: center; }
+  .wordmark { font-size: 46px; font-weight: 700; letter-spacing: -1px; }
+  .wordmark em { font-style: normal; color: #2fd0ad; }
+  .sub { margin-top: 10px; font-size: 13px; letter-spacing: 4px; color: #66e2c9; }
+  .tags { margin-top: 26px; display: flex; gap: 10px; justify-content: center; }
+  .tag { font-size: 12px; color: #9fe8d8; background: rgba(13,122,106,0.16);
+    border: 1px solid rgba(47,208,173,0.28); border-radius: 999px; padding: 6px 14px; }
+  .doc { margin: 0 auto 22px auto; width: 150px; height: 96px; border-radius: 14px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(47,208,173,0.28);
+    padding: 18px 16px; text-align: left; }
+  .doc .h { height: 9px; border-radius: 5px; background: #0d7a6a; width: 40%; }
+  .doc .l { height: 6px; border-radius: 3px; background: #c9d5d3; margin-top: 10px; }
+  .doc .l.w80 { width: 80%; } .doc .l.w60 { width: 60%; } .doc .l.w90 { width: 90%; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="doc">
+      <div class="h"></div>
+      <div class="l w80"></div>
+      <div class="l w60"></div>
+      <div class="l w90"></div>
+    </div>
+    <div class="wordmark">Free<em>MD</em></div>
+    <div class="sub">MARKDOWN READER &amp; EDITOR</div>
+    <div class="tags">
+      <span class="tag">大纲导航</span>
+      <span class="tag">公式渲染</span>
+      <span class="tag">图表预览</span>
+    </div>
+  </div>
+</body>
+</html>

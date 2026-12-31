@@ -577,6 +577,24 @@
   // key = 主题 + 源码，编辑时未改动的图直接复用上一轮 SVG，避免每敲一次键就重排一遍。
   const mermaidCache = new Map();
 
+  // mermaid.min.js 约 3.3 MB，仅在文档确实含图表时才动态注入，避免普通文档启动即解析驻留。
+  let mermaidLoadPromise = null;
+  function ensureMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (mermaidLoadPromise) return mermaidLoadPromise;
+    mermaidLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'vendor/mermaid/mermaid.min.js';
+      script.onload = () => resolve(window.mermaid);
+      script.onerror = () => {
+        mermaidLoadPromise = null;
+        reject(new Error('Mermaid 资源加载失败'));
+      };
+      document.head.appendChild(script);
+    });
+    return mermaidLoadPromise;
+  }
+
   function mermaidThemeName() {
     return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
   }
@@ -1281,7 +1299,13 @@
     const nodes = Array.from(els.preview.querySelectorAll('.mermaid'));
     if (!nodes.length) return;
 
-    const api = window.mermaid;
+    let api;
+    try {
+      api = await ensureMermaid();
+    } catch (error) {
+      nodes.forEach((node) => markMermaidError(node, node.textContent, error));
+      return;
+    }
     if (!api) {
       nodes.forEach((node) => markMermaidError(node, node.textContent, new Error('Mermaid 资源未加载')));
       return;
@@ -1335,7 +1359,7 @@
           node.classList.remove('is-error');
           const block = mermaidBlockOf(node);
           if (block) block.classList.remove('is-error');
-          if (mermaidCache.size > 120) mermaidCache.clear();
+          if (mermaidCache.size > 40) mermaidCache.clear();
           mermaidCache.set(cacheKey, node.innerHTML);
         } catch (error) {
           markMermaidError(node, source, error);
@@ -1574,11 +1598,18 @@
    */
   async function previewHtmlForPrint() {
     const dark = document.documentElement.dataset.theme === 'dark';
-    const api = window.mermaid;
-    if (!dark || !api) return els.preview.innerHTML;
+    if (!dark) return els.preview.innerHTML;
 
     const srcNodes = Array.from(els.preview.querySelectorAll('.mermaid'));
     if (!srcNodes.length) return els.preview.innerHTML;
+
+    let api;
+    try {
+      api = await ensureMermaid();
+    } catch {
+      return els.preview.innerHTML;
+    }
+    if (!api) return els.preview.innerHTML;
 
     const clone = els.preview.cloneNode(true);
     const dstNodes = Array.from(clone.querySelectorAll('.mermaid'));
@@ -1615,10 +1646,31 @@
   async function exportPdf() {
     const title = state.filePath ? stemName(state.filePath) : firstHeading() || 'FreeMD 文档';
     toast('正在生成 PDF…', 1400);
-    const html = await previewHtmlForPrint();
-    const res = await api.exportPdf({ html, title });
+    const body = await previewHtmlForPrint();
+    const doc = await buildPrintDocument(body, title);
+    const res = await api.exportPdf({ html: doc, title });
     if (res && res.ok) toast(`PDF 已导出：${baseName(res.path)}`, 6000, { path: res.path });
     else if (res && res.error) toast(`导出失败：${res.error}`);
+  }
+
+  async function fetchPrintCss(rel) {
+    try {
+      const r = await fetch(rel);
+      return r.ok ? await r.text() : '';
+    } catch {
+      return '';
+    }
+  }
+
+  /** 组装可被无头浏览器独立渲染的打印文档：内联公式/代码高亮/打印布局样式。 */
+  async function buildPrintDocument(bodyHtml, title) {
+    const [katexCss, hljsCss, printCss] = await Promise.all([
+      fetchPrintCss('vendor/katex/katex.min.css'),
+      fetchPrintCss('vendor/hljs/github.min.css'),
+      fetchPrintCss('print.css')
+    ]);
+    const safeTitle = MD.escapeHtml(title || 'document');
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${safeTitle}</title><style>${katexCss}\n${hljsCss}\n${printCss}</style></head><body><article class="markdown-body">${bodyHtml || ''}</article></body></html>`;
   }
 
   /* ----------------------------------------------------------- folder tree */

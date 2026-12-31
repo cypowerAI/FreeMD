@@ -301,8 +301,12 @@
   }
 
   function resolveImageSources(html, docDir) {
+    const isTauri = Boolean(window.__FREEMD_TAURI__);
     return html.replace(/(<img\b[^>]*?\bsrc=")([^"]+)(")/gi, (full, before, src, after) => {
       if (isExternalSource(src)) return full;
+      // Tauri 的 WebView 运行在 tauri.localhost 源下，内嵌资源保留相对路径，
+      // 不改写为 file://（磁盘文档的相对图片后续再走 asset 协议映射）。
+      if (isTauri) return full;
       const decoded = decodeUriSafe(src);
       const resolved = joinPath(docDir, decoded);
       return `${before}${toFileUrl(resolved)}${after}`;
@@ -396,7 +400,9 @@
 
   function render(source, options) {
     const opts = options || {};
-    const fm = parseFrontMatter(source || '');
+    // 剥离开头 UTF-8 BOM，否则首行标题的 `#` 前会混入不可见字符而退化成段落。
+    const cleanSource = String(source || '').replace(/^\uFEFF/, '');
+    const fm = parseFrontMatter(cleanSource);
     const detected = detectSections(fm.body);
 
     const env = { headings: [], mathCount: 0, mermaidCount: 0, autoLines: detected.autoLines, images: 0 };
